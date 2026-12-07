@@ -53,9 +53,11 @@ function drawSide() {
   side.replaceChildren(...topics.map(tp => {
     const box = $('details'); box.open = curTopic === tp;
     const n = tp.lessons.filter((_, i) => done[`${tp.id}/${i + 1}`]).length;
-    const sum = $('summary', !cur && curTopic === tp ? 'on' : '', tr(tp.title));
+    const sum = $('summary', !cur && curTopic === tp ? 'on' : '');
+    sum.append($('span', 'stitle', tr(tp.title)), $('span', 'count', `${n}/${tp.lessons.length}`));
     sum.onclick = e => { if (curTopic !== tp) { e.preventDefault(); location.hash = `#/${tp.id}`; } }; // the open topic folds; others open their page
-    box.append(sum, $('span', 'count', `${n}/${tp.lessons.length}`));
+    const bar = $('div', 'tprog'), fill = $('i'); fill.style.width = `${(n / tp.lessons.length) * 100}%`; bar.append(fill);
+    box.append(sum, bar);
     tp.lessons.forEach((l, i) => {
       const id = `${tp.id}/${i + 1}`, a = $('a', `item${cur?.id === id ? ' on' : ''}${done[id] ? ' done' : ''}`);
       a.href = `#/${id}`; a.append($('span', 'num', done[id] ? '✓' : i + 1), $('span', '', tr(l.title)));
@@ -151,16 +153,23 @@ function lesson(l) {
   const dots = $('div', 'steps'), code = $('pre', 'code'), tabs = $('div', 'tabs'), note = $('div', 'codenote');
   const back = $('button', 'btn', t('back')), next = $('button', 'btn primary'), nav = $('div', 'nav');
   nav.append(back, dots, next);
-  for (const k in LANGS) { const b = $('button', k === lang ? 'on' : '', LANGS[k]); b.onclick = () => { lang = k; store.set('lang', k); paint(); }; tabs.append(b); }
-  const parts = [head, say, nav, tabs, code, note]; panel.append(...parts);
+  for (const k in LANGS) { const b = $('button', k === lang ? 'on' : '', LANGS[k]); b.dataset.k = k; b.onclick = () => { lang = k; store.set('lang', k); showCode(true); }; tabs.append(b); }
+  const ed = $('div', 'editor'), ebar = $('div', 'ebar'); ebar.append($('span', 'lights'), tabs); ed.append(ebar, code); // one editor window: title bar with the language tabs, then the code
+  const parts = [head, say, nav, ed, note]; panel.append(...parts);
   main.replaceChildren(stage, panel);
 
+  // Only the code changes when the language does; `still` skips the highlight flash so nothing else blinks.
+  function showCode(still) {
+    code.classList.toggle('still', !!still);
+    code.replaceChildren(...l.code[lang].map((t, i) => { const d = $('div', `ln${i === l.steps[step].line ? ' on' : ''}`); d.append($('i', '', i + 1), t); return d; }));
+    [...tabs.children].forEach((b, i) => b.classList.toggle('on', Object.keys(LANGS)[i] === lang));
+  }
   function paint() {
     const s = l.steps[step];
     const fr = s.frame, items = fr.cells.map(v => v ?? t('empty')).join(', ');
     drawFrame(stage, l.topic, fr, prev, t(l.topic.diagram === 'stack' ? 'pile' : 'row', { n: fr.cells.length, items })); prev = fr;
     say.textContent = tr(s.say); say.classList.remove('swap'); void say.offsetWidth; say.classList.add('swap');
-    code.replaceChildren(...l.code[lang].map((t, i) => { const d = $('div', `ln${i === s.line ? ' on' : ''}`); d.append($('i', '', i + 1), t); return d; }));
+    showCode();
     note.replaceChildren($('b', '', t('plain')), $('span', '', tr(l.notes?.[s.line])));
     note.classList.remove('swap'); void note.offsetWidth; note.classList.add('swap');
     const segs = $('div', 'segs');
@@ -169,7 +178,6 @@ function lesson(l) {
     back.disabled = !step;
     const last = step === l.steps.length - 1, nxt = flat[flat.indexOf(l) + 1];
     next.textContent = last ? t(nxt ? 'finish' : 'finishLast') : t('next');
-    [...tabs.children].forEach((b, i) => b.classList.toggle('on', Object.keys(LANGS)[i] === lang));
   }
   back.onclick = () => { if (step) { step--; paint(); } };
   function showDone() {
