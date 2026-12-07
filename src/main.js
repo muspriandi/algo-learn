@@ -1,6 +1,6 @@
 import './styles.css';
 import { topics, categories, flat, find } from './lessons/index.js';
-import { drawArray, drawStack } from './iso.js';
+import { drawArray, drawStack, drawList } from './iso.js';
 import { store } from './store.js';
 import { t, tr, T, UI_LANGS, getUi, setUi } from './i18n.js';
 
@@ -142,8 +142,8 @@ function heroLoop(art) {
 }
 
 // Draw one frame in the diagram that belongs to a topic (row or pile), in the current language.
-const drawFrame = (host, topic, fr, prev, aria = '') => (topic.diagram === 'stack' ? drawStack : drawArray)(host,
-  { ...fr, ends: topic.diagram === 'queue' ? { front: t('front'), back: t('back2') } : undefined, label: fr.label && { ...fr.label, text: tr(fr.label.text) }, top: t('top'), empty: t('emptyPile'), aria }, prev);
+const drawFrame = (host, topic, fr, prev, aria = '') => ({ stack: drawStack, list: drawList }[topic.diagram] ?? drawArray)(host,
+  { ...fr, head: fr.head === false ? null : t('head'), endText: t('end'), ends: topic.diagram === 'queue' ? { front: t('front'), back: t('back2') } : undefined, label: fr.label && { ...fr.label, text: tr(fr.label.text) }, top: t('top'), empty: t('emptyPile'), aria }, prev);
 
 function lesson(l) {
   if (cur?.id !== l.id) step = 0;
@@ -169,7 +169,7 @@ function lesson(l) {
   function paint() {
     const s = l.steps[step];
     const fr = s.frame, items = fr.cells.map(v => v ?? t('empty')).join(', ');
-    drawFrame(stage, l.topic, fr, prev, t({ stack: 'pile', queue: 'line' }[l.topic.diagram] ?? 'row', { n: fr.cells.length, items })); prev = fr;
+    drawFrame(stage, l.topic, fr, prev, t({ stack: 'pile', queue: 'line', list: 'chain' }[l.topic.diagram] ?? 'row', { n: fr.cells.length, items })); prev = fr;
     say.textContent = tr(s.say); say.classList.remove('swap'); void say.offsetWidth; say.classList.add('swap');
     showCode();
     note.replaceChildren($('b', '', t('plain')), $('span', '', tr(l.notes?.[s.line])));

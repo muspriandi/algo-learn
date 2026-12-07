@@ -94,3 +94,41 @@ export function drawStack(host, f, prev) {
   if (topI < 0 && f.empty) pill(0, f.empty, 'soft');
   host.replaceChildren(svg);
 }
+
+// Linked list: boxes spaced apart, joined by curved arrows. A frame also takes
+//   links: [[from, to]...] (default: each box points at the next), dim: [idx] (faded, no longer in the chain),
+//   head: text under the first box, endText: text beside a box whose arrow leads nowhere.
+const GAP = 1.8; // distance between boxes along the row, in box widths
+export function drawList(host, f, prev) {
+  const m = f.cells.length, n = Math.max(m, 3), links = f.links ?? f.cells.slice(1).map((_, i) => [i, i + 1]);
+  const span = (m - 1) * GAP, W = ((n - 1) * GAP + 2) * C + 140, left = span * C / 2 - W / 2, top = P(0, 0, H)[1] - 130, bottom = P(span + 1, 1, 0)[1] + 64;
+  const svg = el('svg', { viewBox: `${left} ${top} ${W} ${bottom - top}`, role: 'img', class: 'iso', 'aria-label': f.aria });
+  const g = el('g'); svg.append(g);
+  f.cells.forEach((v, i) => {
+    cube(g, i * GAP, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), i === 0 ? f.head ?? null : null, i);
+    if (f.dim?.includes(i)) g.lastChild.classList.add('dim');
+  });
+  links.forEach(([a, b]) => { // arrow from the right edge of box a to the left edge of box b, arching over anything between
+    const [sx, sy] = P(a * GAP + 1, .5, H), [ex, ey] = P(b * GAP, .5, H), lift = 26 + 28 * (b - a - 1);
+    const cx = (sx + ex) / 2, cy = (sy + ey) / 2 - 2 * lift, dx = ex - cx, dy = ey - cy, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const arrow = el('g', { class: 'link' });
+    arrow.append(
+      el('path', { d: `M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}`, fill: 'none' }),
+      el('path', { class: 'tip', d: `M${ex} ${ey} L${ex - ux * 11 - uy * 5} ${ey - uy * 11 + ux * 5} L${ex - ux * 11 + uy * 5} ${ey - uy * 11 - ux * 5}Z` }));
+    svg.append(arrow);
+  });
+  if (f.endText) { // a box nothing points on from ends the chain
+    const from = new Set(links.map(l => l[0]));
+    f.cells.forEach((v, i) => {
+      if (from.has(i) || f.dim?.includes(i)) return;
+      const [x, y] = P(i * GAP + 1.25, .5, H / 2);
+      svg.append(el('text', { class: 'idx endmark', x, y: y + 4 }, f.endText));
+    });
+  }
+  if (f.label) {
+    const [px, py] = P(f.label.i * GAP + .5, .5, H), w = f.label.text.length * 7.4 + 22;
+    const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
+    tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
+  }
+  host.replaceChildren(svg);
+}
