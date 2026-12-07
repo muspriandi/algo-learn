@@ -1,4 +1,5 @@
-// Isometric array diagram, drawn as SVG. A frame is { cells: [value|null...], hi: [idx], label?: {i, text}, len? }.
+// Isometric diagrams, drawn as SVG. A frame is { cells: [value|null...], hi: [idx], label?: {i, text}, aria }.
+// drawArray lays the cells in a row (index 0 first); drawStack piles them up (cells[0] at the bottom).
 // Grid units are projected with x -> right/down, y -> left/down, z -> up.
 const S = 66, C = Math.cos(Math.PI / 6) * S, N = Math.sin(Math.PI / 6) * S, H = 0.62;
 const P = (x, y, z) => [(x - y) * C, (x + y) * N - z * S * 0.9];
@@ -11,42 +12,71 @@ const el = (tag, attrs = {}, text) => {
   return e;
 };
 
-function cube(g, i, v, on, fresh) {
+// x, z0: grid position of the cube's back-bottom corner; slot: index text under it (null = none); stagger: drop delay order
+function cube(g, x, z0, v, on, fresh, slot, stagger = 0, side = false) {
   const cls = `${v == null ? 'empty' : on ? 'on' : ''}${fresh ? ' fresh' : ''}`;
-  const x = i, y = 0, z = H;
+  const y = 0, z = z0 + H;
   const c = el('g', { class: `cube ${cls}` });
-  c.style.setProperty('--i', i);
+  c.style.setProperty('--i', stagger);
   if (v == null) { // empty slot: just the floor tile
-    c.append(el('polygon', { class: 'top', points: pts([[x, y, 0], [x + 1, y, 0], [x + 1, y + 1, 0], [x, y + 1, 0]]) }));
+    c.append(el('polygon', { class: 'top', points: pts([[x, y, z0], [x + 1, y, z0], [x + 1, y + 1, z0], [x, y + 1, z0]]) }));
   } else {
     c.append(
-      el('polygon', { class: 'left', points: pts([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, 0], [x, y + 1, 0]]) }),
-      el('polygon', { class: 'right', points: pts([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, 0], [x + 1, y, 0]]) }),
+      el('polygon', { class: 'left', points: pts([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z0], [x, y + 1, z0]]) }),
+      el('polygon', { class: 'right', points: pts([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z0], [x + 1, y, z0]]) }),
       el('polygon', { class: 'top', points: pts([[x, y, z], [x + 1, y, z], [x + 1, y + 1, z], [x, y + 1, z]]) }),
     );
-    const [ox, oy] = P(x, y, z); // value lies flat on the top face: map grid units onto the screen
-    const t = el('text', { class: 'val', transform: `matrix(${C} ${N} ${-C} ${N} ${ox} ${oy})`, x: .5, y: .5, dy: '.13', 'text-anchor': 'middle' }, v);
+    // value: flat on the top face (row), or on the front face when cubes are piled and the top face is covered
+    const t = side
+      ? el('text', { class: 'val side', transform: `matrix(${C} ${N} 0 ${S * .9} ${P(x, y + 1, z)[0]} ${P(x, y + 1, z)[1]})`, x: .5, y: H / 2, dy: '.13', 'text-anchor': 'middle' }, v)
+      : el('text', { class: 'val', transform: `matrix(${C} ${N} ${-C} ${N} ${P(x, y, z)[0]} ${P(x, y, z)[1]})`, x: .5, y: .5, dy: '.13', 'text-anchor': 'middle' }, v);
     c.append(t);
   }
-  const [ix, iy] = P(x + .5, y + 1.15, 0);
-  c.append(el('text', { class: 'idx', x: ix, y: iy + 18, 'text-anchor': 'middle' }, i));
+  if (slot != null) {
+    const [ix, iy] = P(x + .5, y + 1.15, 0);
+    c.append(el('text', { class: 'idx', x: ix, y: iy + 18, 'text-anchor': 'middle' }, slot));
+  }
   g.append(c);
 }
 
 // prev: the frame drawn before (null on the first step). A cube is `fresh` when its value is new or changed, so it drops in.
 export function drawArray(host, f, prev) {
   const n = f.cells.length;
-  const left = P(0, 1, 0)[0] - 30, right = P(n, 0, 0)[0] + 70, top = P(0, 0, H)[1] - 56, bottom = P(n, 1, 0)[1] + 46;
+  const left = P(0, 1, 0)[0] - 30, right = P(n, 0, 0)[0] + 70, top = P(0, 0, H)[1] - 56, bottom = P(n, 1, 0)[1] + 64;
   const svg = el('svg', { viewBox: `${left} ${top} ${right - left} ${bottom - top}`, role: 'img', class: 'iso',
     'aria-label': f.aria });
-  svg.style.width = `${right - left}px`; // 1:1 so text keeps its size; shrinks only when the stage is narrower
   const g = el('g'); svg.append(g);
-  f.cells.forEach((v, i) => cube(g, i, v, f.hi?.includes(i), !prev || prev.cells[i] !== v));
+  f.cells.forEach((v, i) => cube(g, i, 0, v, f.hi?.includes(i), !prev || prev.cells[i] !== v, i, i));
   if (f.label) { // pill above a cell
     const [px, py] = P(f.label.i + .5, .5, H);
     const w = f.label.text.length * 7.4 + 22;
-    const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 40})` }); svg.append(tag);
+    const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
     tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
   }
+  host.replaceChildren(svg);
+}
+
+// Stack: cells pile upward from the floor. A pill sits beside a cube (right side is free): `label` for a lesson note, and a
+// quiet "top" pointer on the top cube otherwise. f.top = the word for "top" in the current language.
+export function drawStack(host, f, prev) {
+  const levels = Math.max(f.cells.length, 4), reach = C + 170;
+  const top = P(0, 0, levels * H)[1] - 50, bottom = P(1.5, 1.5, 0)[1] + 34;
+  const svg = el('svg', { viewBox: `${-reach} ${top} ${reach * 2} ${bottom - top}`, role: 'img', class: 'iso pile', 'aria-label': f.aria });
+  const g = el('g'); svg.append(g);
+  g.append(el('polygon', { class: 'floor', points: pts([[-.6, -.6, 0], [1.6, -.6, 0], [1.6, 1.6, 0], [-.6, 1.6, 0]]) })); // the table the pile stands on
+  if (!f.cells.length) cube(g, 0, 0, null, false, !prev || prev.cells.length > 0, null);
+  f.cells.forEach((v, k) => cube(g, 0, k * H, v, f.hi?.includes(k), !prev || prev.cells[k] !== v, null, 0, true));
+  for (let k = f.cells.length; k < (prev?.cells.length ?? 0); k++) { // popped: the old top lifts off and fades
+    cube(g, 0, k * H, prev.cells[k], false, false, null, 0, true); g.lastChild.classList.add('gone');
+  }
+  const pill = (k, text, cls) => {
+    const [px, py] = P(1, .5, (k + .5) * H), w = text.length * 7.4 + 22;
+    const tag = el('g', { class: `tag ${cls}`, transform: `translate(${px + 14} ${py})` }); svg.append(tag);
+    tag.append(el('rect', { x: 0, y: -12, width: w, height: 24, rx: 12 }), el('text', { x: w / 2, y: 4, 'text-anchor': 'middle' }, text), el('path', { d: 'M0 -5 L-6 0 L0 5 Z' }));
+  };
+  const topI = f.cells.length - 1;
+  if (f.label) pill(f.label.i, f.label.text, '');
+  if (topI >= 0 && f.label?.i !== topI && f.top) pill(topI, f.top, 'soft');
+  if (topI < 0 && f.empty) pill(0, f.empty, 'soft');
   host.replaceChildren(svg);
 }

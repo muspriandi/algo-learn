@@ -1,4 +1,4 @@
-# Algo Lab
+# Algo Learn
 
 Step-by-step coding lessons for beginners with an isometric diagram. Vite + vanilla JS.
 
