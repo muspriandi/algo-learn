@@ -283,3 +283,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* long code lines wrap under the code (hanging indent) instead of hiding behind a sideways scroll */
 .ln { padding-left: 48px; text-indent: -48px; white-space: pre-wrap; }
 .ln i { text-indent: 0; }
+.stage .iso.graph { width: 85%; max-width: 640px; }
+.edge.on { stroke: var(--accent); stroke-width: 4.5; }

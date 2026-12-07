@@ -159,3 +159,29 @@ export function drawTree(host, f, prev) {
   }
   host.replaceChildren(svg);
 }
+
+// Graph: boxes placed freely, with lines between any two of them. f.cells are the boxes (null = not drawn yet),
+// f.edges = [[i, j]...] the lines, f.hiEdges = lines drawn bold in the accent colour. Up to five boxes, laid out as a ring.
+const GRAPH = [[0, 0], [-1.7, 1.1], [1.7, 1.1], [-.9, 2.4], [.9, 2.4]]; // [sideways, down] for each box
+export function drawGraph(host, f, prev) {
+  const pos = i => { const [s, u] = GRAPH[i]; return [u + s - .5, u - s - .5]; }; // down the screen = grid diagonal, sideways = the other one
+  const xs = [], ys = []; // bounds of all five places, so the picture keeps one size and stays centred
+  GRAPH.forEach((_, i) => { const [x, y] = pos(i); for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const [sx, sy] = P(x + dx, y + dy, 0); xs.push(sx); ys.push(sy); } ys.push(P(x, y, H)[1]); });
+  const left = Math.min(...xs) - 60, top = Math.min(...ys) - 80, W = Math.max(...xs) + 60 - left, Hh = Math.max(...ys) + 60 - top;
+  const svg = el('svg', { viewBox: `${left} ${top} ${W} ${Hh}`, role: 'img', class: 'iso graph', 'aria-label': f.aria });
+  const g = el('g'); svg.append(g);
+  const same = (a, b, [p, q]) => (a === p && b === q) || (a === q && b === p);
+  (f.edges ?? []).forEach(([a, b]) => { // lines first, so the boxes cover their ends
+    if (f.cells[a] == null || f.cells[b] == null) return;
+    const [ax, ay] = pos(a), [bx, by] = pos(b), [x1, y1] = P(ax + .5, ay + .5, H / 2), [x2, y2] = P(bx + .5, by + .5, H / 2);
+    g.append(el('path', { class: `edge${(f.hiEdges ?? []).some(e => same(a, b, e)) ? ' on' : ''}`, d: `M${x1} ${y1} L${x2} ${y2}` }));
+  });
+  f.cells.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, b) => { const [ax, ay] = pos(a[1]), [bx, by] = pos(b[1]); return (ax + ay) - (bx + by); }) // back to front
+    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, false, y); });
+  if (f.label) {
+    const [x, y] = pos(f.label.i), [px, py] = P(x + .5, y + .5, H), w = f.label.text.length * 7.4 + 22;
+    const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
+    tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
+  }
+  host.replaceChildren(svg);
+}

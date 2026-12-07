@@ -46,6 +46,7 @@ const UI = {
   end: T('end', 'akhir'),
   chain: T('Chain of {n} boxes, starting at the head: {items}', 'Rantai berisi {n} kotak, mulai dari head: {items}'),
   treeAria: T('Tree of {n} boxes, top first: {items}', 'Pohon berisi {n} kotak, dari atas: {items}'),
+  graphAria: T('Graph of {n} boxes joined by lines: {items}', 'Graph berisi {n} kotak yang dihubungkan garis: {items}'),
   colour: T('Colour', 'Warna'),
   top: T('top', 'atas'),
   emptyPile: T('empty pile', 'tumpukan kosong'),
