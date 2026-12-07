@@ -14,9 +14,9 @@ const el = (tag, attrs = {}, text) => {
 };
 
 // x, z0: grid position of the cube's back-bottom corner; slot: index text under it (null = none); stagger: drop delay order
-function cube(g, x, z0, v, on, fresh, slot, stagger = 0, side = false) {
+function cube(g, x, z0, v, on, fresh, slot, stagger = 0, side = false, y = 0) {
   const cls = `${v == null ? 'empty' : on ? 'on' : ''}${fresh ? ' fresh' : ''}`;
-  const y = 0, z = z0 + H;
+  const z = z0 + H;
   const c = el('g', { class: `cube ${cls}` });
   c.style.setProperty('--i', stagger);
   if (v == null) { // empty slot: just the floor tile
@@ -127,6 +127,33 @@ export function drawList(host, f, prev) {
   }
   if (f.label) {
     const [px, py] = P(f.label.i * GAP + .5, .5, H), w = f.label.text.length * 7.4 + 22;
+    const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
+    tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
+  }
+  host.replaceChildren(svg);
+}
+
+// Tree: boxes in levels, joined by lines. f.cells lists the boxes level by level (a box's children are the next two slots
+// after the ones before it: box i has children 2i+1 and 2i+2); null leaves a slot empty. The root is at the top of the picture.
+export function drawTree(host, f, prev) {
+  const cells = f.cells, depth = Math.max(Math.ceil(Math.log2(cells.length + 1)), 3), GX = 1.6, SP = 1.25, span = SP * 2 ** (depth - 1);
+  // each level sits lower on screen (the grid diagonal x = y) and siblings spread sideways (the other diagonal)
+  const pos = i => { const L = Math.floor(Math.log2(i + 1)), k = i - (2 ** L - 1), off = (k + .5) * span / 2 ** L - span / 2; return [L * GX + off - .5, L * GX - off - .5]; };
+  const total = 2 ** depth - 1, xs = [], ys = []; // bounds of the whole (virtual) tree, so the picture keeps one size and stays centred
+  for (let i = 0; i < total; i++) { const [x, y] = pos(i); for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const [sx, sy] = P(x + dx, y + dy, 0); xs.push(sx); ys.push(sy); } const [, ty] = P(pos(i)[0], pos(i)[1], H); ys.push(ty); }
+  const left = Math.min(...xs) - 50, top = Math.min(...ys) - 80, W = Math.max(...xs) + 50 - left, Hh = Math.max(...ys) + 60 - top;
+  const svg = el('svg', { viewBox: `${left} ${top} ${W} ${Hh}`, role: 'img', class: 'iso tree', 'aria-label': f.aria });
+  const g = el('g'); svg.append(g);
+  cells.forEach((v, i) => { // lines first, so the boxes cover their ends
+    if (v == null || i === 0) return;
+    const p = (i - 1) >> 1; if (cells[p] == null) return;
+    const [px, py] = pos(p), [cx, cy] = pos(i), [ax, ay] = P(px + .5, py + .5, H / 2), [bx, by] = P(cx + .5, cy + .5, H / 2);
+    g.append(el('path', { class: 'edge', d: `M${ax} ${ay} L${bx} ${by}` }));
+  });
+  cells.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, b) => { const [ax, ay] = pos(a[1]), [bx, by] = pos(b[1]); return (ax + ay) - (bx + by); }) // back to front
+    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, false, y); });
+  if (f.label) {
+    const [x, y] = pos(f.label.i), [px, py] = P(x + .5, y + .5, H), w = f.label.text.length * 7.4 + 22;
     const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
     tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
   }
