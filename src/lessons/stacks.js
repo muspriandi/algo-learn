@@ -1,4 +1,5 @@
 import { T } from '../i18n.js';
+import { dataStructure } from './categories.js';
 
 // Same lesson format as arrays.js. Frames list the pile from the bottom up; `diagram: 'stack'` draws it as a pile.
 const f = (cells, hi = [], label) => ({ cells, hi, label });
@@ -6,7 +7,7 @@ const P3 = [5, 8, 2];
 const MAKE3 = T('Makes a pile with 5 at the bottom, then 8, then 2 on top, and names it pile.', 'Membuat tumpukan dengan 5 di bawah, lalu 8, lalu 2 di atas, dan menamainya pile.');
 
 export const stacks = {
-  id: 'stacks', diagram: 'stack', title: T('Stack', 'Stack'), preview: f(P3), blurb: T('A pile where you only touch the top.', 'Tumpukan yang hanya bisa disentuh bagian atasnya.'), lessons: [
+  category: dataStructure, id: 'stacks', diagram: 'stack', title: T('Stack', 'Stack'), preview: f(P3), blurb: T('A pile where you only touch the top.', 'Tumpukan yang hanya bisa disentuh bagian atasnya.'), lessons: [
     {
       title: T('A pile of plates', 'Tumpukan piring'), summary: T('Add things to the top, one at a time.', 'Tambahkan benda ke atas, satu per satu.'),
       code: { js: ['const pile = [5, 8];', 'pile.push(2);', 'pile.push(9);'], py: ['pile = [5, 8]', 'pile.append(2)', 'pile.append(9)'] },

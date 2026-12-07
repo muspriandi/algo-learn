@@ -1,4 +1,5 @@
 import { T } from '../i18n.js';
+import { dataStructure } from './categories.js';
 
 // A lesson: { title, summary, code: { js: [lines], py: [lines] }, steps: [{ say, line, frame }] }. Text is T(english, indonesian).
 // `line` is the 0-based line of code to highlight in every language (the two listings keep the same line order).
@@ -9,7 +10,7 @@ const A = [7, 3, 9, 4];
 const MAKE = T('Makes a row of 4 boxes holding 7, 3, 9 and 4, and gives the row the name nums.', 'Membuat sebaris 4 kotak berisi 7, 3, 9, dan 4, lalu menamai barisan itu nums.');
 
 export const arrays = {
-  id: 'arrays', title: T('Array List', 'Array List'), preview: f(A, [2]), blurb: T('A row of numbered boxes that holds your values.', 'Sebaris kotak bernomor untuk menyimpan nilai-nilaimu.'), lessons: [
+  category: dataStructure, id: 'arrays', title: T('Array List', 'Array List'), preview: f(A, [2]), blurb: T('A row of numbered boxes that holds your values.', 'Sebaris kotak bernomor untuk menyimpan nilai-nilaimu.'), lessons: [
     {
       title: T('A row of boxes', 'Sebaris kotak'), summary: T('How a program keeps several things together.', 'Cara program menyimpan beberapa hal sekaligus.'),
       code: { js: ['const nums = [7, 3, 9, 4];', 'nums.length;', 'nums[0];'], py: ['nums = [7, 3, 9, 4]', 'len(nums)', 'nums[0]'] },

@@ -1,5 +1,5 @@
 import './styles.css';
-import { topics, flat, find } from './lessons/index.js';
+import { topics, categories, flat, find } from './lessons/index.js';
 import { drawArray, drawStack } from './iso.js';
 import { store } from './store.js';
 import { t, tr, T, UI_LANGS, getUi, setUi } from './i18n.js';
@@ -50,7 +50,7 @@ labels(); favicon();
 
 function drawSide() {
   const done = store.done();
-  side.replaceChildren(...topics.map(tp => {
+  side.replaceChildren(...categories.flatMap(cat => [$('div', 'cat-h', tr(cat.title)), ...topics.filter(x => x.category === cat).map(tp => {
     const box = $('details'); box.open = curTopic === tp;
     const n = tp.lessons.filter((_, i) => done[`${tp.id}/${i + 1}`]).length;
     const sum = $('summary', !cur && curTopic === tp ? 'on' : '');
@@ -65,7 +65,7 @@ function drawSide() {
       box.append(a);
     });
     return box;
-  }));
+  })]));
 }
 
 // ---- views ----
@@ -87,9 +87,10 @@ function home() {
   text.append($('h1', '', t('title')), $('p', 'lead', t('lead', { n: flat.length })), go);
   art.setAttribute('aria-hidden', 'true'); // decoration: the lessons explain the same picture in words
   hero.append(text, art); col.append(hero); heroLoop(art);
-  col.append($('h2', '', t('topics')));
+  for (const cat of categories) {
+  col.append($('h2', '', tr(cat.title)));
   const grid = $('div', 'tcards');
-  for (const tp of topics) {
+  for (const tp of topics.filter(x => x.category === cat)) {
     const c = $('a', 'tcard'), thumb = $('div', 'thumb'), body = $('div', 'tbody'), meta = $('div', 'meta');
     c.href = `#/${tp.id}`; thumb.setAttribute('aria-hidden', 'true');
     drawFrame(thumb, tp, tp.preview, null);
@@ -99,6 +100,7 @@ function home() {
     c.append(thumb, body); grid.append(c);
   }
   col.append(grid);
+  }
   main.replaceChildren(col); drawSide();
 }
 
@@ -141,7 +143,7 @@ function heroLoop(art) {
 
 // Draw one frame in the diagram that belongs to a topic (row or pile), in the current language.
 const drawFrame = (host, topic, fr, prev, aria = '') => (topic.diagram === 'stack' ? drawStack : drawArray)(host,
-  { ...fr, label: fr.label && { ...fr.label, text: tr(fr.label.text) }, top: t('top'), empty: t('emptyPile'), aria }, prev);
+  { ...fr, ends: topic.diagram === 'queue' ? { front: t('front'), back: t('back2') } : undefined, label: fr.label && { ...fr.label, text: tr(fr.label.text) }, top: t('top'), empty: t('emptyPile'), aria }, prev);
 
 function lesson(l) {
   if (cur?.id !== l.id) step = 0;
@@ -167,7 +169,7 @@ function lesson(l) {
   function paint() {
     const s = l.steps[step];
     const fr = s.frame, items = fr.cells.map(v => v ?? t('empty')).join(', ');
-    drawFrame(stage, l.topic, fr, prev, t(l.topic.diagram === 'stack' ? 'pile' : 'row', { n: fr.cells.length, items })); prev = fr;
+    drawFrame(stage, l.topic, fr, prev, t({ stack: 'pile', queue: 'line' }[l.topic.diagram] ?? 'row', { n: fr.cells.length, items })); prev = fr;
     say.textContent = tr(s.say); say.classList.remove('swap'); void say.offsetWidth; say.classList.add('swap');
     showCode();
     note.replaceChildren($('b', '', t('plain')), $('span', '', tr(l.notes?.[s.line])));

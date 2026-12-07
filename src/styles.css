@@ -262,3 +262,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--sw); }
 
 .code.still .ln.on { animation: none; }
+
+.cube.gone-left { animation: goneleft .7s ease-in forwards; pointer-events: none; } @keyframes goneleft { to { transform: translate(-100px, -58px); opacity: 0; } }
+
+/* sidebar level one: the category label above its topics */
+.cat-h { margin: 12px 8px 6px; font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); }
+.cat-h:first-child { margin-top: 4px; }

@@ -1,4 +1,5 @@
-// Isometric diagrams, drawn as SVG. A frame is { cells: [value|null...], hi: [idx], label?: {i, text}, aria }.
+// Isometric diagrams, drawn as SVG. A frame is { cells: [value|null...], hi: [idx], label?: {i, text}, aria, names?: [string...] }.
+// With `names` each box carries its variable name underneath instead of an index.
 // drawArray lays the cells in a row (index 0 first); drawStack piles them up (cells[0] at the bottom).
 // Grid units are projected with x -> right/down, y -> left/down, z -> up.
 const S = 66, C = Math.cos(Math.PI / 6) * S, N = Math.sin(Math.PI / 6) * S, H = 0.62;
@@ -30,6 +31,7 @@ function cube(g, x, z0, v, on, fresh, slot, stagger = 0, side = false) {
     const t = side
       ? el('text', { class: 'val side', transform: `matrix(${C} ${N} 0 ${S * .9} ${P(x, y + 1, z)[0]} ${P(x, y + 1, z)[1]})`, x: .5, y: H / 2, dy: '.13', 'text-anchor': 'middle' }, v)
       : el('text', { class: 'val', transform: `matrix(${C} ${N} ${-C} ${N} ${P(x, y, z)[0]} ${P(x, y, z)[1]})`, x: .5, y: .5, dy: '.13', 'text-anchor': 'middle' }, v);
+    const len = String(v).length; if (len > 3) t.style.fontSize = len > 5 ? '.2px' : len > 4 ? '.25px' : '.31px'; // long values shrink to fit the face
     c.append(t);
   }
   if (slot != null) {
@@ -41,12 +43,24 @@ function cube(g, x, z0, v, on, fresh, slot, stagger = 0, side = false) {
 
 // prev: the frame drawn before (null on the first step). A cube is `fresh` when its value is new or changed, so it drops in.
 export function drawArray(host, f, prev) {
-  const n = f.cells.length;
-  const left = P(0, 1, 0)[0] - 30, right = P(n, 0, 0)[0] + 70, top = P(0, 0, H)[1] - 56, bottom = P(n, 1, 0)[1] + 64;
-  const svg = el('svg', { viewBox: `${left} ${top} ${right - left} ${bottom - top}`, role: 'img', class: 'iso',
+  // a queue always shows four slots (empty ones are dashed), so the picture keeps its size as the line changes
+  const cells = f.ends ? [...f.cells, ...Array(Math.max(0, 4 - f.cells.length)).fill(null)] : f.cells, n = Math.max(cells.length, f.names ? 3 : 0); // names: a few named boxes keep a steady size
+  // Centre on the boxes that are drawn (m of them): their middle is (m - 1) * C / 2. The width only depends on n, so the scale stays steady.
+  const m = cells.length, W = (n + 1) * C + 100, left = (m - 1) * C / 2 - W / 2, top = P(0, 0, H)[1] - 56, bottom = P(m, 1, 0)[1] + 64;
+  const svg = el('svg', { viewBox: `${left} ${top} ${W} ${bottom - top}`, role: 'img', class: 'iso',
     'aria-label': f.aria });
   const g = el('g'); svg.append(g);
-  f.cells.forEach((v, i) => cube(g, i, 0, v, f.hi?.includes(i), !prev || prev.cells[i] !== v, i, i));
+  // A queue (f.ends = {front, back}) labels the two ends instead of numbering the boxes, and a box counts as new
+  // only when its value was not in the line before (the others just shuffle forward).
+  const n1 = cells.findLastIndex(v => v != null), count = c => c.filter(v => v != null).length;
+  cells.forEach((v, i) => {
+    const slot = f.names ? f.names[i] ?? null : !f.ends ? i : v == null ? null : n1 === 0 ? `${f.ends.front} · ${f.ends.back}` : i === 0 ? f.ends.front : i === n1 ? f.ends.back : null;
+    const fresh = !prev || (f.ends ? !prev.cells.includes(v) : prev.cells[i] !== v);
+    cube(g, i, 0, v, f.hi?.includes(i), fresh, slot, i);
+  });
+  if (f.ends && prev && count(prev.cells) > count(f.cells) && prev.cells[0] != null && f.cells[0] !== prev.cells[0]) { // served: the front box leaves
+    cube(g, 0, 0, prev.cells[0], false, false, null); g.lastChild.classList.add('gone-left');
+  }
   if (f.label) { // pill above a cell
     const [px, py] = P(f.label.i + .5, .5, H);
     const w = f.label.text.length * 7.4 + 22;
