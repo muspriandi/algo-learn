@@ -45,6 +45,7 @@ export const linkedlists = {
         S('Now follow the arrow. The finger moves one hop, and node is now the 8.', 'Sekarang ikuti panah. Jari bergerak satu lompatan, dan node sekarang adalah 8.', 2, n([5, 8, 2], { hi: [1], label: lab(1, 'node is 8', 'node adalah 8') })),
         S('Show the value we are standing on now: 8.', 'Tampilkan nilai yang sedang kita tempati sekarang: 8.', 3, n([5, 8, 2], { hi: [1], label: lab(1, 'shows 8', 'menampilkan 8') })),
         S('We moved one hop at a time. To reach the third node we would need two hops from the head. We cannot jump straight to it, unlike an Array List.', 'Kita bergerak satu lompatan demi satu. Untuk mencapai node ketiga kita perlu dua lompatan dari head. Kita tidak bisa langsung melompat ke sana, tidak seperti Array List.', 3, n([5, 8, 2], { hi: [2], label: lab(2, 'two hops from head', 'dua lompatan dari head') })),
+        S('The last node has nothing next, so that is where we must stop.', 'Node terakhir tidak punya lanjutan, jadi di situlah kita harus berhenti.', 3, n([5, 8, 2], { hi: [2] })),
       ],
     },
     {
@@ -62,7 +63,7 @@ export const linkedlists = {
         S('In an Array List we would shift everything over. Here we just make a new node, 8, and point it at the 2. Nothing else moves.', 'Di Array List kita akan menggeser semuanya. Di sini kita cukup membuat node baru, 8, dan menunjukkannya ke angka 2. Tidak ada yang lain bergeser.', 2, n([5, 8, 2], { links: [[0, 2], [1, 2]], hi: [1], label: lab(1, 'new node', 'node baru') })),
         S('Now we change one arrow: the 5 points at the 8 instead of the 2.', 'Sekarang kita mengubah satu panah: angka 5 menunjuk ke 8, bukan ke 2.', 3, n([5, 8, 2], { hi: [0], label: lab(0, 'arrow changed', 'panah diubah') })),
         S('The chain is now 5, 8, 2. Only two arrows were touched, however long the list is.', 'Rantai sekarang adalah 5, 8, 2. Hanya dua panah yang disentuh, sepanjang apa pun daftarnya.', 3, n([5, 8, 2])),
-        S('That is why linked lists are good at adding in the middle. The price is that finding the third box means following the arrows.', 'Itu sebabnya linked list bagus untuk menambah di tengah. Harganya, mencari kotak ketiga berarti mengikuti panah.', 3, n([5, 8, 2])),
+        S('So adding is quick once you are at the right spot. But getting there means following the arrows from the head, which takes longer in a long list.', 'Jadi menambah itu cepat bila kamu sudah di tempat yang tepat. Tapi untuk sampai ke sana harus mengikuti panah dari head, yang makin lama pada daftar panjang.', 3, n([5, 8, 2])),
       ],
     },
   ],

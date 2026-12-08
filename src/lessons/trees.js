@@ -51,7 +51,7 @@ export const trees = {
         S('Now move down. children[0] means the first child, so the finger goes down to B.', 'Sekarang turun. children[0] berarti anak pertama, jadi jari turun ke B.', 2, f(TREE, [1], lab(1, 'node is B', 'node adalah B'))),
         S('Show the value we are standing on: B.', 'Tampilkan nilai yang sedang kita tempati: B.', 3, f(TREE, [1], lab(1, 'shows B', 'menampilkan B'))),
         S('Move down again. The first child of B is D, so the finger goes to D.', 'Turun lagi. Anak pertama dari B adalah D, jadi jari pindah ke D.', 4, f(TREE, [3], lab(3, 'node is D', 'node adalah D'))),
-        S('Show D. It is a leaf, so we cannot go lower. We went down one level at each hop: A, B, D.', 'Tampilkan D. Ia leaf, jadi kita tidak bisa turun lagi. Kita turun satu tingkat di setiap lompatan: A, B, D.', 5, f(TREE, [3], lab(3, 'a leaf: the end', 'leaf: ujungnya'))),
+        S('Show D. It is a leaf, so we cannot go lower: asking for its child gives nothing in JavaScript and an error in Python.', 'Tampilkan D. Ia leaf, jadi kita tidak bisa turun lagi: meminta anaknya tidak memberi apa pun di JavaScript dan error di Python.', 5, f(TREE, [3], lab(3, 'a leaf: the end', 'leaf: ujungnya'))),
       ],
     },
   ],

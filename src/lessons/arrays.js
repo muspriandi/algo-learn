@@ -16,7 +16,7 @@ export const arrays = {
   lessons: [
     {
       title: T('A row of boxes', 'Sebaris kotak'), summary: T('Keeping several things together.', 'Menyimpan beberapa hal sekaligus.'),
-      code: { js: ['const nums = [7, 3, 9, 4];', 'nums.length;', 'nums[0];', 'nums[3];'], py: ['nums = [7, 3, 9, 4]', 'len(nums)', 'nums[0]', 'nums[3]'] },
+      code: { js: ['const nums = [7, 3, 9, 4];', 'console.log(nums.length);', 'console.log(nums[0]);', 'console.log(nums[3]);'], py: ['nums = [7, 3, 9, 4]', 'print(len(nums))', 'print(nums[0])', 'print(nums[3])'] },
       notes: [
         MAKE,
         T('Asks how many boxes there are. The answer is 4.', 'Bertanya ada berapa kotak. Jawabannya 4.'),
@@ -30,6 +30,7 @@ export const arrays = {
         S('You can ask how many boxes there are. Here there are 4.', 'Kamu bisa bertanya ada berapa kotak. Di sini ada 4.', 1, f(A, [0, 1, 2, 3], lab(3, 'length is 4', 'panjangnya 4'))),
         S('To get something out, say which box you want. nums[0] means "the thing in box 0", which is 7.', 'Untuk mengambil isinya, sebutkan kotak mana yang kamu mau. nums[0] artinya "isi kotak 0", yaitu 7.', 2, f(A, [0], lab(0, 'nums[0] is 7', 'nums[0] adalah 7'))),
         S('The last box is number 3, one less than the length, because we start counting at 0.', 'Kotak terakhir bernomor 3, satu kurang dari panjangnya, karena kita mulai menghitung dari 0.', 3, f(A, [3], lab(3, 'last box is 3', 'kotak terakhir 3'))),
+        S('There is no box 4. Asking for it gives undefined in JavaScript, and stops Python with an error.', 'Tidak ada kotak 4. Memintanya menghasilkan undefined di JavaScript, dan menghentikan Python dengan error.', 3, f(A)),
       ],
     },
     {
@@ -47,7 +48,7 @@ export const arrays = {
         S('To change a value, put something new in its box. nums[1] = 5 puts a 5 into box 1.', 'Untuk mengubah nilai, taruh isi baru di kotaknya. nums[1] = 5 menaruh angka 5 ke kotak 1.', 1, f([7, 5, 9, 4], [1], lab(1, 'was 3', 'tadinya 3'))),
         S('The 3 is gone, replaced by the 5. The row still has four boxes.', 'Angka 3 hilang, digantikan angka 5. Barisan tetap punya empat kotak.', 1, f([7, 5, 9, 4])),
         S('To add a value, put it at the end. push (in Python, append) makes the row one box longer.', 'Untuk menambah nilai, taruh di ujung. push (di Python, append) membuat barisan satu kotak lebih panjang.', 2, f([7, 5, 9, 4, 8], [4], lab(4, 'new box', 'kotak baru'))),
-        S('To take the last value off, use pop. It removes the last box and gives you its value, 8.', 'Untuk mengambil nilai terakhir, pakai pop. Ia menghapus kotak terakhir dan memberikan nilainya, 8.', 3, f([7, 5, 9, 4], [3], lab(3, 'pop gave 8', 'pop memberi 8'))),
+        S('To take the last value off, use pop. It removes the last box and gives you its value, 8.', 'Untuk mengambil nilai terakhir, pakai pop. Ia menghapus kotak terakhir dan memberikan nilainya, 8.', 3, f([7, 5, 9, 4], [3], lab(3, '4 is last again', '4 terakhir lagi'))),
       ],
     },
     {

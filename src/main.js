@@ -161,15 +161,21 @@ function lesson(l) {
   main.replaceChildren(stage, panel);
 
   // Only the code changes when the language does; `still` skips the highlight flash so nothing else blinks.
+  let asking = false; // during the quiz the code stays up, with no line highlighted
   function showCode(still) {
     code.classList.toggle('still', !!still);
-    code.replaceChildren(...l.code[lang].map((t, i) => { const d = $('div', `ln${i === l.steps[step].line ? ' on' : ''}`); d.append($('i', '', i + 1), t); return d; }));
+    code.replaceChildren(...l.code[lang].map((t, i) => { const d = $('div', `ln${!asking && i === l.steps[step].line ? ' on' : ''}`); d.append($('i', '', i + 1), t); return d; }));
     [...tabs.children].forEach((b, i) => b.classList.toggle('on', Object.keys(LANGS)[i] === lang));
   }
   function paint() {
+    asking = false;
     const s = l.steps[step];
-    const fr = s.frame, items = fr.cells.map(v => v ?? t('empty')).join(', ');
-    drawFrame(stage, l.topic, fr, prev, t({ stack: 'pile', queue: 'line', list: 'chain', tree: 'treeAria', graph: 'graphAria' }[l.topic.diagram] ?? 'row', { n: fr.cells.length, items })); prev = fr;
+    const fr = s.frame, d = l.topic.diagram, filled = fr.cells.filter(v => v != null);
+    // screen readers get the names and the connections too, not only the values
+    const pairs = d === 'list' ? fr.links ?? fr.cells.slice(1).map((_, i) => [i, i + 1]) : d === 'tree' ? fr.cells.slice(1).map((_, i) => [i >> 1, i + 1]) : d === 'graph' ? fr.edges : [];
+    const items = [filled.length ? fr.cells.map((v, i) => (fr.names?.[i] ? `${fr.names[i]}: ` : '') + (v ?? t('empty'))).join(', ') : t('empty'),
+      ...pairs.map(([a, b]) => `${fr.cells[a]} ${d === 'graph' ? '–' : '→'} ${fr.cells[b]}`)].join('; ');
+    drawFrame(stage, l.topic, fr, prev, t({ stack: 'pile', queue: 'line', list: 'chain', tree: 'treeAria', graph: 'graphAria' }[d] ?? 'row', { n: filled.length, items })); prev = fr;
     say.textContent = tr(s.say); say.classList.remove('swap'); void say.offsetWidth; say.classList.add('swap');
     showCode();
     note.replaceChildren($('b', '', t('plain')), $('span', '', tr(l.notes?.[s.line])));
@@ -199,7 +205,7 @@ function lesson(l) {
     const card = $('div', 'done-card quiz'), opts = $('div', 'opts'), msg = $('p', 'qmsg'), row = $('div', 'row');
     msg.setAttribute('aria-live', 'polite');
     const skip = $('button', 'btn', t('skip')); skip.onclick = showDone; row.append(skip);
-    q.options.forEach((o, k) => {
+    q.options.map((o, k) => [o, k]).sort(() => Math.random() - .5).forEach(([o, k]) => { // shuffled, so position gives nothing away
       const b = $('button', 'opt', tr(o));
       b.onclick = () => {
         if (k !== q.answer) { b.disabled = true; b.classList.add('wrong'); msg.textContent = t('wrong'); return; }
@@ -209,7 +215,8 @@ function lesson(l) {
       };
       opts.append(b);
     });
-    card.append($('span', 'qlabel', t('quiz')), $('h2', '', tr(q.q)), opts, msg, row);
+    asking = true; showCode(true);
+    card.append($('span', 'qlabel', t('quiz')), $('h2', '', tr(q.q)), ed, opts, msg, row);
     panel.replaceChildren(head, card); panel.scrollTop = 0; opts.firstChild.focus();
   }
   next.onclick = () => {
