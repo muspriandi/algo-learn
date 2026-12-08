@@ -18,7 +18,7 @@ for (const k in UI_LANGS) { const b = $('button', '', UI_LANGS[k]); b.dataset.k 
 // The logo is the same isometric box the lessons draw (also used as the favicon in index.html).
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="lt" d="M16 3 28 9.5 16 16 4 9.5Z"/><path class="ll" d="M4 9.5 16 16V29L4 22.5Z"/><path class="lr" d="M28 9.5 16 16V29L28 22.5Z"/></svg>';
 const logo = $('span', 'logo'); logo.innerHTML = LOGO;
-const brand = $('a', 'brand'); brand.href = '#/'; brand.append(logo, $('b', '', 'Algo Learn'));
+const brand = $('a', 'brand'); brand.href = '#/'; brand.ariaLabel = 'Algo Learn'; brand.append(logo, $('b', '', 'Algo Learn'));
 const theme = $('button', 'icon');
 // accent colour: three choices, remembered; the logo and favicon follow it
 const ACCENTS = { blue: ['#2563eb', T('Blue', 'Biru')], green: ['#15803d', T('Green', 'Hijau')], coral: ['#c24f39', T('Coral', 'Koral')] };
@@ -35,7 +35,7 @@ function favicon() { // the tab icon is the logo box in the current accent
 }
 bar.append(menu, brand, $('span', 'grow'), picker, uiBox, theme);
 app.append(bar, side, scrim, main);
-const toggleSide = on => document.body.classList.toggle('open', on);
+const toggleSide = on => menu.setAttribute('aria-expanded', document.body.classList.toggle('open', on));
 menu.onclick = () => toggleSide(); scrim.onclick = () => toggleSide(false);
 
 const paintTheme = () => { const dark = document.documentElement.dataset.theme === 'dark'; theme.textContent = dark ? '☀' : '☾'; theme.ariaLabel = t(dark ? 'toLight' : 'toDark'); };
@@ -178,6 +178,7 @@ function lesson(l) {
     segs.append(...l.steps.map((_, i) => { const d = $('button', `seg${i === step ? ' on' : i < step ? ' past' : ''}`); d.ariaLabel = t('step', { n: i + 1 }); d.onclick = () => { step = i; paint(); }; return d; }));
     dots.replaceChildren($('span', 'steplabel', t('stepOf', { n: step + 1, m: l.steps.length })), segs);
     back.disabled = !step;
+    panel.scrollTop = 0; // each step starts at the explanation
     const last = step === l.steps.length - 1, nxt = flat[flat.indexOf(l) + 1];
     next.textContent = last ? t(nxt ? 'finish' : 'finishLast') : t('next');
   }
@@ -190,7 +191,7 @@ function lesson(l) {
     row.append(go, again);
     card.setAttribute('role', 'status');
     card.append($('span', 'tick', '✓'), $('h2', '', t('nice')), $('p', '', t(nxt ? 'doneMore' : 'doneAll', { title: tr(l.title) })), row);
-    panel.replaceChildren(head, card); go.focus();
+    panel.replaceChildren(head, card); panel.scrollTop = 0; go.focus();
   }
   // one question after the last step: a wrong pick is disabled so the learner tries another; "Skip" is always there
   function showQuiz() {
@@ -209,7 +210,7 @@ function lesson(l) {
       opts.append(b);
     });
     card.append($('span', 'qlabel', t('quiz')), $('h2', '', tr(q.q)), opts, msg, row);
-    panel.replaceChildren(head, card); opts.firstChild.focus();
+    panel.replaceChildren(head, card); panel.scrollTop = 0; opts.firstChild.focus();
   }
   next.onclick = () => {
     if (step < l.steps.length - 1) { step++; return paint(); }
@@ -221,13 +222,14 @@ function lesson(l) {
 
 // ---- router: #/  or  #/<topic>/<n> ----
 function route() {
-  toggleSide(false); clearInterval(heroTimer);
+  toggleSide(false); clearInterval(heroTimer); main.scrollTop = 0;
   const id = location.hash.replace(/^#\//, ''), l = find(id), tp = topics.find(x => x.id === id);
   if (l) lesson(l); else if (tp) topicPage(tp); else if (!id) home(); else location.hash = '#/';
 }
 main.tabIndex = -1;
 addEventListener('hashchange', route);
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('open')) { toggleSide(false); return menu.focus(); }
   if (!cur || e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey) return;
   const btns = main.querySelectorAll('.nav .btn');
   if (e.key === 'ArrowRight') btns[1]?.click(); else if (e.key === 'ArrowLeft') btns[0]?.click();

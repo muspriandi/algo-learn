@@ -14,7 +14,7 @@ const el = (tag, attrs = {}, text) => {
 };
 
 // x, z0: grid position of the cube's back-bottom corner; slot: index text under it (null = none); stagger: drop delay order
-function cube(g, x, z0, v, on, fresh, slot, stagger = 0, side = false, y = 0) {
+function cube(g, x, z0, v, on, fresh, slot, stagger = 0, y = 0) {
   const cls = `${v == null ? 'empty' : on ? 'on' : ''}${fresh ? ' fresh' : ''}`;
   const z = z0 + H;
   const c = el('g', { class: `cube ${cls}` });
@@ -27,10 +27,9 @@ function cube(g, x, z0, v, on, fresh, slot, stagger = 0, side = false, y = 0) {
       el('polygon', { class: 'right', points: pts([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z0], [x + 1, y, z0]]) }),
       el('polygon', { class: 'top', points: pts([[x, y, z], [x + 1, y, z], [x + 1, y + 1, z], [x, y + 1, z]]) }),
     );
-    // value: flat on the top face (row), or on the front face when cubes are piled and the top face is covered
-    const t = side
-      ? el('text', { class: 'val side', transform: `matrix(${C} ${N} 0 ${S * .9} ${P(x, y + 1, z)[0]} ${P(x, y + 1, z)[1]})`, x: .5, y: H / 2, dy: '.13', 'text-anchor': 'middle' }, v)
-      : el('text', { class: 'val', transform: `matrix(${C} ${N} ${-C} ${N} ${P(x, y, z)[0]} ${P(x, y, z)[1]})`, x: .5, y: .5, dy: '.13', 'text-anchor': 'middle' }, v);
+    // value: upright on the front face (flat on the top face it reads tilted, and a 9 looks like a 6)
+    const [fx, fy] = P(x, y + 1, z);
+    const t = el('text', { class: 'val', transform: `matrix(${C} ${N} 0 ${S * .9} ${fx} ${fy})`, x: .5, y: H / 2, dy: '.13', 'text-anchor': 'middle' }, v);
     const len = String(v).length; if (len > 3) t.style.fontSize = len > 5 ? '.2px' : len > 4 ? '.25px' : '.31px'; // long values shrink to fit the face
     c.append(t);
   }
@@ -79,9 +78,9 @@ export function drawStack(host, f, prev) {
   const g = el('g'); svg.append(g);
   g.append(el('polygon', { class: 'floor', points: pts([[-.6, -.6, 0], [1.6, -.6, 0], [1.6, 1.6, 0], [-.6, 1.6, 0]]) })); // the table the pile stands on
   if (!f.cells.length) cube(g, 0, 0, null, false, !prev || prev.cells.length > 0, null);
-  f.cells.forEach((v, k) => cube(g, 0, k * H, v, f.hi?.includes(k), !prev || prev.cells[k] !== v, null, 0, true));
+  f.cells.forEach((v, k) => cube(g, 0, k * H, v, f.hi?.includes(k), !prev || prev.cells[k] !== v, null));
   for (let k = f.cells.length; k < (prev?.cells.length ?? 0); k++) { // popped: the old top lifts off and fades
-    cube(g, 0, k * H, prev.cells[k], false, false, null, 0, true); g.lastChild.classList.add('gone');
+    cube(g, 0, k * H, prev.cells[k], false, false, null); g.lastChild.classList.add('gone');
   }
   const pill = (k, text, cls) => {
     const [px, py] = P(1, .5, (k + .5) * H), w = text.length * 7.4 + 22;
@@ -151,7 +150,7 @@ export function drawTree(host, f, prev) {
     g.append(el('path', { class: 'edge', d: `M${ax} ${ay} L${bx} ${by}` }));
   });
   cells.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, b) => { const [ax, ay] = pos(a[1]), [bx, by] = pos(b[1]); return (ax + ay) - (bx + by); }) // back to front
-    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, false, y); });
+    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, y); });
   if (f.label) {
     const [x, y] = pos(f.label.i), [px, py] = P(x + .5, y + .5, H), w = f.label.text.length * 7.4 + 22;
     const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
@@ -177,7 +176,7 @@ export function drawGraph(host, f, prev) {
     g.append(el('path', { class: `edge${(f.hiEdges ?? []).some(e => same(a, b, e)) ? ' on' : ''}`, d: `M${x1} ${y1} L${x2} ${y2}` }));
   });
   f.cells.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, b) => { const [ax, ay] = pos(a[1]), [bx, by] = pos(b[1]); return (ax + ay) - (bx + by); }) // back to front
-    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, false, y); });
+    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, y); });
   if (f.label) {
     const [x, y] = pos(f.label.i), [px, py] = P(x + .5, y + .5, H), w = f.label.text.length * 7.4 + 22;
     const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
