@@ -35,7 +35,7 @@ export const hashtables = {
       code: { js: ['const counts = {};', 'counts["cat"] = (counts["cat"] ?? 0) + 1;', 'counts["dog"] = (counts["dog"] ?? 0) + 1;', 'counts["cat"] = (counts["cat"] ?? 0) + 1;'], py: ['counts = {}', 'counts["cat"] = counts.get("cat", 0) + 1', 'counts["dog"] = counts.get("dog", 0) + 1', 'counts["cat"] = counts.get("cat", 0) + 1'] },
       notes: [
         T('Makes an empty hash table named counts. It has no entries yet.', 'Membuat hash table kosong bernama counts. Belum ada isiannya.'),
-        T('Takes the count for cat, or 0 if cat is not there yet, and adds 1. cat is new, so it becomes 1.', 'Mengambil hitungan cat, atau 0 bila cat belum ada, lalu menambah 1. cat masih baru, jadi menjadi 1.'),
+        T('Takes the count for cat, or 0 if cat is not there yet, and adds 1. cat is new, so it becomes 1. In JavaScript, ?? 0 means: use 0 if there is nothing there.', 'Mengambil hitungan cat, atau 0 bila cat belum ada, lalu menambah 1. cat masih baru, jadi menjadi 1. Di JavaScript, ?? 0 berarti: pakai 0 bila belum ada isinya.'),
         T('The same for dog. It is new, so it becomes 1.', 'Sama untuk dog. Ia baru, jadi menjadi 1.'),
         T('cat is already there with 1, so it becomes 2.', 'cat sudah ada dengan 1, jadi menjadi 2.'),
       ],

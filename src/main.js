@@ -216,8 +216,8 @@ function lesson(l) {
       opts.append(b);
     });
     asking = true; showCode(true);
-    card.append($('span', 'qlabel', t('quiz')), $('h2', '', tr(q.q)), ed, opts, msg, row);
-    panel.replaceChildren(head, card); panel.scrollTop = 0; opts.firstChild.focus();
+    card.append($('span', 'qlabel', t('quiz')), $('h2', '', tr(q.q)), ...(q.code ? [ed] : []), opts, msg, row);
+    panel.replaceChildren(head, card); panel.scrollTop = 0; opts.firstChild.focus({ preventScroll: true }); // the question stays in view
   }
   next.onclick = () => {
     if (step < l.steps.length - 1) { step++; return paint(); }

@@ -27,7 +27,7 @@ export const flow = {
         T('Runs only when the answer is no. It shows adult.', 'Dijalankan hanya bila jawabannya tidak. Menampilkan adult.'),
         END,
       ],
-      quiz: { q: T('If the first line said age is 20, what would this program show?', 'Bila baris pertama berisi age 20, apa yang ditampilkan program ini?'), options: ['adult', 'child', T('Both', 'Keduanya')], answer: 0, why: T('20 is not less than 13, so the else part runs.', '20 tidak kurang dari 13, jadi bagian else yang dijalankan.') },
+      quiz: { code: true, q: T('If the first line said age is 20, what would this program show?', 'Bila baris pertama berisi age 20, apa yang ditampilkan program ini?'), options: ['adult', 'child', T('Both', 'Keduanya')], answer: 0, why: T('20 is not less than 13, so the else part runs.', '20 tidak kurang dari 13, jadi bagian else yang dijalankan.') },
       steps: [
         S('Programs often need to choose. Here age holds 7.', 'Program sering perlu memilih. Di sini age berisi 7.', 0, v([7], ['age'], [0])),
         S('if asks a yes-or-no question: is age less than 13?', 'if mengajukan pertanyaan ya atau tidak: apakah age kurang dari 13?', 1, v([7], ['age'], [0], lab(0, '7 < 13: yes', '7 < 13: ya'))),
@@ -44,12 +44,12 @@ export const flow = {
       },
       notes: [
         T('Makes a box named total holding 0.', 'Membuat kotak bernama total yang berisi 0.'),
-        T('Repeats with i being 1, then 2, then 3. In Python, range(1, 4) stops before 4.', 'Mengulang dengan i bernilai 1, lalu 2, lalu 3. Di Python, range(1, 4) berhenti sebelum 4.'),
+        T('Repeats with i being 1, then 2, then 3. In Python, range(1, 4) stops before 4. In JavaScript, i++ means add 1 to i.', 'Mengulang dengan i bernilai 1, lalu 2, lalu 3. Di Python, range(1, 4) berhenti sebelum 4. Di JavaScript, i++ berarti tambahkan 1 ke i.'),
         T('Adds i to total. This line runs once for each i.', 'Menambahkan i ke total. Baris ini dijalankan sekali untuk setiap i.'),
         END,
         T('Shows the total: 6.', 'Menampilkan totalnya: 6.'),
       ],
-      quiz: { q: T('How many times does the line inside this loop run?', 'Berapa kali baris di dalam loop ini dijalankan?'), options: ['3', '1', '4'], answer: 0, why: T('i is 1, 2 and 3: three rounds.', 'i bernilai 1, 2, dan 3: tiga putaran.') },
+      quiz: { code: true, q: T('How many times does the line inside this loop run?', 'Berapa kali baris di dalam loop ini dijalankan?'), options: ['3', '1', '4'], answer: 0, why: T('i is 1, 2 and 3: three rounds.', 'i bernilai 1, 2, dan 3: tiga putaran.') },
       steps: [
         S('We want to add 1 + 2 + 3. We start with total holding 0.', 'Kita ingin menjumlahkan 1 + 2 + 3. Kita mulai dengan total berisi 0.', 0, v([0], ['total'], [0])),
         S('A for loop repeats some lines. The first time, i is 1.', 'Loop for mengulang beberapa baris. Putaran pertama, i bernilai 1.', 1, v([0, 1], ['total', 'i'], [1])),
@@ -73,7 +73,7 @@ export const flow = {
         T('Uses it again with 10. b holds 20.', 'Memakainya lagi dengan 10. b berisi 20.'),
         T('Shows 8 + 20, which is 28.', 'Menampilkan 8 + 20, yaitu 28.'),
       ],
-      quiz: { q: T('What does  double(5)  give back?', 'Apa hasil  double(5) ?'), options: ['10', '5', '7'], answer: 0, why: T('n is 5, and the function returns 5 times 2.', 'n bernilai 5, dan fungsi mengembalikan 5 kali 2.') },
+      quiz: { code: true, q: T('What does  double(5)  give back?', 'Apa hasil  double(5) ?'), options: ['10', '5', '7'], answer: 0, why: T('n is 5, and the function returns 5 times 2.', 'n bernilai 5, dan fungsi mengembalikan 5 kali 2.') },
       steps: [
         S('A function is a set of steps with a name. Here we create one called double. Nothing runs yet.', 'Fungsi adalah sekumpulan langkah yang diberi nama. Di sini kita membuat satu bernama double. Belum ada yang dijalankan.', 0, v([null], [''])),
         S('Inside, it takes a number n and gives back n times 2.', 'Di dalamnya, ia menerima angka n dan mengembalikan n kali 2.', 1, v([null], [''])),

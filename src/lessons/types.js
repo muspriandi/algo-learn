@@ -51,25 +51,25 @@ export const integers = {
 
 export const floats = {
   category: dataType, id: 'floats', diagram: 'variable', title: T('Float', 'Float'),
-  preview: v([2.5, 0.75], ['price', 'weight'], [0]),
+  preview: v([2.5, 0.75], ['length', 'weight'], [0]),
   blurb: T('Numbers with a decimal point.', 'Bilangan dengan titik desimal.'),
   lessons: [
     {
       title: T('Numbers with a point', 'Angka dengan titik'), summary: T('When whole numbers are not enough.', 'Saat bilangan bulat tidak cukup.'),
-      code: { js: ['let price = 2.5;', 'let extra = 1.25;', 'let total = price + extra;'], py: ['price = 2.5', 'extra = 1.25', 'total = price + extra'] },
+      code: { js: ['let weight = 2.5;', 'let extra = 1.25;', 'let total = weight + extra;'], py: ['weight = 2.5', 'extra = 1.25', 'total = weight + extra'] },
       notes: [
-        T('Makes a box named price holding 2.5.', 'Membuat kotak bernama price yang berisi 2.5.'),
+        T('Makes a box named weight holding 2.5.', 'Membuat kotak bernama weight yang berisi 2.5.'),
         T('Makes a box named extra holding 1.25.', 'Membuat kotak bernama extra yang berisi 1.25.'),
         T('Adds the two boxes: 2.5 + 1.25 is 3.75, kept in total.', 'Menjumlahkan kedua kotak: 2.5 + 1.25 adalah 3.75, disimpan di total.'),
       ],
       quiz: { q: T('Which of these is a float?', 'Mana di antara ini yang merupakan float?'), options: ['3.14', '3', '"3.14"'], answer: 0, why: T('A float has a decimal point. 3 is an integer, and "3.14" in quotes is text.', 'Float punya titik desimal. 3 adalah integer, dan "3.14" dalam tanda kutip adalah teks.') },
       steps: [
-        S('Prices, weights and distances are often not whole numbers. A coffee can cost 2.5 dollars.', 'Harga, berat, dan jarak sering kali bukan bilangan bulat. Secangkir kopi bisa berharga 2,5 dolar.', 0, v([2.5], ['price'], [0])),
-        S('A number with a decimal point is called a float. 2.5 is a float, and so is 1.25.', 'Angka dengan titik desimal disebut float. 2.5 adalah float, begitu juga 1.25.', 1, v([2.5, 1.25], ['price', 'extra'], [1], lab(1, 'float', 'float'))),
-        S('In code we write the decimal point as a dot, not a comma: 2.5, not 2,5.', 'Di kode kita menulis titik desimal sebagai titik, bukan koma: 2.5, bukan 2,5.', 1, v([2.5, 1.25], ['price', 'extra'])),
-        S('We add floats with + too. 2.5 + 1.25 is 3.75.', 'Float juga dijumlahkan dengan +. 2.5 + 1.25 adalah 3.75.', 2, v([2.5, 1.25, 3.75], ['price', 'extra', 'total'], [2], lab(2, 'total: 3.75', 'total: 3.75'))),
+        S('Weights, heights and distances are often not whole numbers. A bag of apples can weigh 2.5 kilos.', 'Berat, tinggi, dan jarak sering kali bukan bilangan bulat. Sekantong apel bisa berbobot 2,5 kilo.', 0, v([2.5], ['weight'], [0])),
+        S('A number with a decimal point is called a float. 2.5 is a float, and so is 1.25. Python keeps integers and floats apart, while JavaScript calls them all numbers.', 'Angka dengan titik desimal disebut float. 2.5 adalah float, begitu juga 1.25. Python membedakan integer dan float, sedangkan JavaScript menyebut semuanya number.', 1, v([2.5, 1.25], ['weight', 'extra'], [1], lab(1, 'float', 'float'))),
+        S('In code we write the decimal point as a dot, not a comma: 2.5, not 2,5.', 'Di kode kita menulis titik desimal sebagai titik, bukan koma: 2.5, bukan 2,5.', 1, v([2.5, 1.25], ['weight', 'extra'])),
+        S('We add floats with + too. 2.5 + 1.25 is 3.75.', 'Float juga dijumlahkan dengan +. 2.5 + 1.25 adalah 3.75.', 2, v([2.5, 1.25, 3.75], ['weight', 'extra', 'total'], [2], lab(2, 'total: 3.75', 'total: 3.75'))),
         S('Careful: computers keep most decimals only approximately. 0.1 + 0.2 shows 0.30000000000000004, not exactly 0.3.', 'Hati-hati: komputer menyimpan sebagian besar desimal hanya secara perkiraan. 0.1 + 0.2 menampilkan 0.30000000000000004, bukan tepat 0.3.', 2, v([0.1, 0.2, '≈0.3'], ['a', 'b', 'sum'], [2], lab(2, 'not exactly 0.3', 'tidak tepat 0.3'))),
-        S('Use floats for measuring, like a weight. Use integers for counting. For money, count in cents: 250 instead of 2.50.', 'Pakai float untuk mengukur, seperti berat. Pakai integer untuk menghitung. Untuk uang, hitung dalam sen: 250, bukan 2.50.', 2, v([2.5, 1.25, 3.75], ['price', 'extra', 'total'])),
+        S('Use floats for measuring, like a weight. Use integers for counting. For money, count in cents: 250 instead of 2.50.', 'Pakai float untuk mengukur, seperti berat. Pakai integer untuk menghitung. Untuk uang, hitung dalam sen: 250, bukan 2.50.', 2, v([2.5, 1.25, 3.75], ['weight', 'extra', 'total'])),
       ],
     },
     {
@@ -168,6 +168,7 @@ export const characters = {
       ],
       quiz: { q: T('How many characters are in "Hi Ana"?', 'Ada berapa karakter dalam "Hi Ana"?'), options: ['5', '6', '2'], answer: 1, why: T('H, i, a space, A, n, a: six characters. The space counts.', 'H, i, spasi, A, n, a: enam karakter. Spasi ikut dihitung.') },
       steps: [
+        S('First, a holds the text Hi.', 'Pertama, a berisi teks Hi.', 0, v(['Hi'], ['a'], [0])),
         S('Here are two pieces of text, a and b.', 'Ini dua potongan teks, a dan b.', 1, v(['Hi', 'Ana'], ['a', 'b'], [0, 1])),
         S('A plus sign joins text together. "Hi" + " " + "Ana" makes "Hi Ana".', 'Tanda plus menggabungkan teks. "Hi" + " " + "Ana" menjadi "Hi Ana".', 2, v(['Hi', 'Ana', 'Hi Ana'], ['a', 'b', 'both'], [2], lab(2, 'joined', 'digabung'))),
         S('The " " in the middle is a space. A space is a character too.', '" " di tengah adalah spasi. Spasi juga sebuah karakter.', 2, v(['Hi', 'Ana', 'Hi Ana'], ['a', 'b', 'both'], [2], lab(2, 'space is a character', 'spasi adalah karakter'))),

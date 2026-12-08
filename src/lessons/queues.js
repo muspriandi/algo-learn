@@ -29,6 +29,7 @@ export const queues = {
         S('Serving the next person is called shift in JavaScript and popleft in Python. It takes the person at the front, so we get the 5.', 'Melayani orang berikutnya disebut shift di JavaScript dan popleft di Python. Ia mengambil orang paling depan, jadi kita mendapat angka 5.', 3, f([8, 2], [0], lab(0, '8 is first now', '8 kini terdepan'))),
         S('The first one in is the first one out. Programmers call this first in, first out. A stack is the opposite.', 'Yang pertama masuk adalah yang pertama keluar. Programmer menyebutnya first in, first out. Stack adalah kebalikannya.', 3, f([8, 2])),
         S('With a very long line, JavaScript shift gets slow, because everyone behind must step forward. Python deque stays quick.', 'Pada antrean yang sangat panjang, shift di JavaScript jadi lambat, karena semua di belakang harus maju. deque di Python tetap cepat.', 3, f([8, 2])),
+        S('What if the line is empty? There is nobody to serve: JavaScript gives undefined, and Python stops with an error.', 'Bagaimana bila antrean kosong? Tidak ada yang bisa dilayani: JavaScript memberi undefined, dan Python berhenti dengan error.', 3, f([null])),
       ],
     },
     {

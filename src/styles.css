@@ -289,6 +289,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 1000px) {
   .stage .iso { width: 100%; height: 100%; }
   .panel { padding: 16px; }
+  /* a quiz about code needs the room: the diagram and heading step aside */
+  .main:has(.quiz .editor) { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+  .main:has(.quiz .editor) :is(.stage, .head) { display: none; }
+  .quiz .opt { padding-block: 8px; }
   .panel > .nav { order: 1; position: sticky; bottom: -16px; z-index: 1; margin: auto -16px -16px; padding: 10px 16px; background: var(--page); border-top: 1px solid var(--line); }
 }
 /* phone on its side (or any short, wide window): diagram beside the steps, not above them */
