@@ -82,11 +82,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* lesson: stage left, steps + code right */
 .stage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 24px; min-width: 0; min-height: 0; background: radial-gradient(var(--line) 1px, transparent 1.2px) 0 0 / 24px 24px, var(--raised); border-right: 1px solid var(--line); }
 .iso { width: 60%; max-width: 456px; max-height: 100%; height: auto; max-height: 100%; overflow: visible; }
-.cube polygon { stroke: var(--iso-edge); stroke-width: 1; stroke-linejoin: round; transition: fill .25s; }
+.cube :is(polygon, path, ellipse) { stroke: var(--iso-edge); stroke-width: 1; stroke-linejoin: round; transition: fill .25s; }
 .cube .top { fill: var(--iso-top); } .cube .left { fill: var(--iso-left); } .cube .right { fill: var(--iso-right); }
 .cube.on .top { fill: var(--accent-soft); stroke: var(--accent); } .cube.on .left { fill: var(--hi-left); stroke: var(--accent); } .cube.on .right { fill: var(--hi-right); stroke: var(--accent); }
 .cube.empty .top { fill: none; stroke-dasharray: 4 4; }
 .val { font: 600 .42px var(--mono); fill: var(--ink); }
+.val.round { font-size: 26px; } /* round pieces write in screen pixels, not on a skewed box face */
 .idx { font: 500 12px var(--mono); fill: var(--ink3); }
 .tag rect, .tag path { fill: var(--ink); } .tag text { font: 600 12px var(--font); fill: var(--page); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } }
@@ -136,7 +137,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cube.on:not(.fresh) { animation: lift .35s ease-out both; }
 .cube.on.fresh { animation: drop .55s cubic-bezier(.3, 1.4, .5, 1) both, lift .35s .5s ease-out both; animation-delay: calc(var(--i) * 60ms), calc(var(--i) * 60ms + .5s); }
 .cube.empty { animation: fade .3s ease-out both; }
-.cube polygon { transition: fill .3s, stroke .3s; }
+.cube :is(polygon, path, ellipse) { transition: fill .3s, stroke .3s; }
 .tag { transform-origin: 50% 100%; animation: tagpop .4s .15s cubic-bezier(.3, 1.6, .5, 1) both; }
 .cube.on .top { animation: glow 1.6s ease-in-out .4s infinite alternate; }
 @keyframes drop { from { opacity: 0; transform: translateY(-48px); } to { opacity: 1; transform: none; } }

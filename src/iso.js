@@ -13,14 +13,25 @@ const el = (tag, attrs = {}, text) => {
   return e;
 };
 
+const PLATE = .85, THICK = H, LEVEL = H * 1.12; // stack plates; LEVEL - THICK is the air between two
+
 // x, z0: grid position of the cube's back-bottom corner; slot: index text under it (null = none); stagger: drop delay order
-function cube(g, x, z0, v, on, fresh, slot, stagger = 0, y = 0) {
+// r: 0 draws a box; otherwise a round piece of that radius in the same grid cell (h = how tall it is)
+function cube(g, x, z0, v, on, fresh, slot, stagger = 0, y = 0, r = 0, h = H) {
   const cls = `${v == null ? 'empty' : on ? 'on' : ''}${fresh ? ' fresh' : ''}`;
-  const z = z0 + H;
+  const z = z0 + h;
   const c = el('g', { class: `cube ${cls}` });
   c.style.setProperty('--i', stagger);
+  const [cx, cy] = P(x + .5, y + .5, z), base = P(x + .5, y + .5, z0)[1], rx = r * C * Math.SQRT2, ry = r * N * Math.SQRT2;
   if (v == null) { // empty slot: just the floor tile
-    c.append(el('polygon', { class: 'top', points: pts([[x, y, z0], [x + 1, y, z0], [x + 1, y + 1, z0], [x, y + 1, z0]]) }));
+    c.append(r ? el('ellipse', { class: 'top', cx, cy: base, rx, ry })
+      : el('polygon', { class: 'top', points: pts([[x, y, z0], [x + 1, y, z0], [x + 1, y + 1, z0], [x, y + 1, z0]]) }));
+  } else if (r) {
+    c.append(
+      el('path', { class: 'left', d: `M${cx - rx} ${cy} V${base} A${rx} ${ry} 0 0 0 ${cx + rx} ${base} V${cy} Z` }),
+      el('ellipse', { class: 'top', cx, cy, rx, ry }),
+      // on top of the piece; a plate's top is covered by the next one, so it writes on the rim
+      el('text', { class: 'val round', x: cx, y: r === PLATE ? (cy + base) / 2 + ry : cy, dy: '.35em', 'text-anchor': 'middle' }, v));
   } else {
     c.append(
       el('polygon', { class: 'left', points: pts([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z0], [x, y + 1, z0]]) }),
@@ -34,7 +45,7 @@ function cube(g, x, z0, v, on, fresh, slot, stagger = 0, y = 0) {
     c.append(t);
   }
   if (slot != null) {
-    const [ix, iy] = P(x + .5, y + 1.15, 0);
+    const [ix, iy] = r ? [cx, base + ry - 2] : P(x + .5, y + 1.15, 0); // straight under a round piece
     c.append(el('text', { class: 'idx', x: ix, y: iy + 18, 'text-anchor': 'middle' }, slot));
   }
   g.append(c);
@@ -44,8 +55,9 @@ function cube(g, x, z0, v, on, fresh, slot, stagger = 0, y = 0) {
 export function drawArray(host, f, prev) {
   // a queue always shows four slots (empty ones are dashed), so the picture keeps its size as the line changes
   const cells = f.ends ? [...f.cells, ...Array(Math.max(0, 4 - f.cells.length)).fill(null)] : f.cells, n = Math.max(cells.length, f.names ? 3 : 0); // names: a few named boxes keep a steady size
+  const step = f.ends ? 1.4 : 1; // round pieces need air between them; boxes sit side by side
   // Centre on the boxes that are drawn (m of them): their middle is (m - 1) * C / 2. The width only depends on n, so the scale stays steady.
-  const m = cells.length, W = (n + 1) * C + 100, left = (m - 1) * C / 2 - W / 2, top = P(0, 0, H)[1] - 56, bottom = P(m, 1, 0)[1] + 64;
+  const m = cells.length, W = (n * step + 1) * C + 100, left = (m - 1) * step * C / 2 - W / 2, top = P(0, 0, H)[1] - 56, bottom = P(m * step, 1, 0)[1] + 64;
   const svg = el('svg', { viewBox: `${left} ${top} ${W} ${bottom - top}`, role: 'img', class: 'iso',
     'aria-label': f.aria });
   const g = el('g'); svg.append(g);
@@ -55,13 +67,13 @@ export function drawArray(host, f, prev) {
   cells.forEach((v, i) => {
     const slot = f.names ? f.names[i] ?? null : !f.ends ? i : v == null ? null : n1 === 0 ? `${f.ends.front} · ${f.ends.back}` : i === 0 ? f.ends.front : i === n1 ? f.ends.back : null;
     const fresh = !prev || (f.ends ? !prev.cells.includes(v) : prev.cells[i] !== v);
-    cube(g, i, 0, v, f.hi?.includes(i), fresh, slot, i);
+    cube(g, i * step, 0, v, f.hi?.includes(i), fresh, slot, i, 0, f.ends ? .45 : 0); // a queue holds round pieces
   });
   if (f.ends && prev && count(prev.cells) > count(f.cells) && prev.cells[0] != null && f.cells[0] !== prev.cells[0]) { // served: the front box leaves
-    cube(g, 0, 0, prev.cells[0], false, false, null); g.lastChild.classList.add('gone-left');
+    cube(g, 0, 0, prev.cells[0], false, false, null, 0, 0, .45); g.lastChild.classList.add('gone-left');
   }
   if (f.label) { // pill above a cell
-    const [px, py] = P(f.label.i + .5, .5, H);
+    const [px, py] = P(f.label.i * step + .5, .5, H);
     const w = f.label.text.length * 7.4 + 22;
     const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
     tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
@@ -69,22 +81,22 @@ export function drawArray(host, f, prev) {
   host.replaceChildren(svg);
 }
 
-// Stack: cells pile upward from the floor. A pill sits beside a cube (right side is free): `label` for a lesson note, and a
+// Stack: plates pile upward from the floor. A pill sits beside a cube (right side is free): `label` for a lesson note, and a
 // quiet "top" pointer on the top cube otherwise. f.top = the word for "top" in the current language.
 export function drawStack(host, f, prev) {
   const levels = Math.max(f.cells.length, 4), reach = C + 170;
-  const top = P(0, 0, levels * H)[1] - 50, bottom = P(1.5, 1.5, 0)[1] + 34;
+  const top = P(0, 0, levels * LEVEL)[1] - 50, bottom = P(1.5, 1.5, 0)[1] + 34;
   const svg = el('svg', { viewBox: `${-reach} ${top} ${reach * 2} ${bottom - top}`, role: 'img', class: 'iso pile', 'aria-label': f.aria });
   const g = el('g'); svg.append(g);
   g.append(el('polygon', { class: 'floor', points: pts([[-.6, -.6, 0], [1.6, -.6, 0], [1.6, 1.6, 0], [-.6, 1.6, 0]]) })); // the table the pile stands on
-  if (!f.cells.length) cube(g, 0, 0, null, false, !prev || prev.cells.length > 0, null);
-  f.cells.forEach((v, k) => cube(g, 0, k * H, v, f.hi?.includes(k), !prev || prev.cells[k] !== v, null));
+  if (!f.cells.length) cube(g, 0, 0, null, false, !prev || prev.cells.length > 0, null, 0, 0, PLATE);
+  f.cells.forEach((v, k) => cube(g, 0, k * LEVEL, v, f.hi?.includes(k), !prev || prev.cells[k] !== v, null, 0, 0, PLATE, THICK));
   for (let k = f.cells.length; k < (prev?.cells.length ?? 0); k++) { // popped: the old top lifts off and fades
-    cube(g, 0, k * H, prev.cells[k], false, false, null); g.lastChild.classList.add('gone');
+    cube(g, 0, k * LEVEL, prev.cells[k], false, false, null, 0, 0, PLATE, THICK); g.lastChild.classList.add('gone');
   }
   const pill = (k, text, cls) => {
-    const [px, py] = P(1, .5, (k + .5) * H), w = text.length * 7.4 + 22;
-    const tag = el('g', { class: `tag ${cls}`, transform: `translate(${px + 14} ${py})` }); svg.append(tag);
+    const [px, py] = P(1, .5, k * LEVEL + H / 2), w = text.length * 7.4 + 22;
+    const tag = el('g', { class: `tag ${cls}`, transform: `translate(${PLATE * C * Math.SQRT2 + 8} ${py})` }); svg.append(tag);
     tag.append(el('rect', { x: 0, y: -12, width: w, height: 24, rx: 12 }), el('text', { x: w / 2, y: 4, 'text-anchor': 'middle' }, text), el('path', { d: 'M0 -5 L-6 0 L0 5 Z' }));
   };
   const topI = f.cells.length - 1;
@@ -150,7 +162,7 @@ export function drawTree(host, f, prev) {
     g.append(el('path', { class: 'edge', d: `M${ax} ${ay} L${bx} ${by}` }));
   });
   cells.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, b) => { const [ax, ay] = pos(a[1]), [bx, by] = pos(b[1]); return (ax + ay) - (bx + by); }) // back to front
-    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, y); });
+    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, y, .5); });
   if (f.label) {
     const [x, y] = pos(f.label.i), [px, py] = P(x + .5, y + .5, H), w = f.label.text.length * 7.4 + 22;
     const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
@@ -176,7 +188,7 @@ export function drawGraph(host, f, prev) {
     g.append(el('path', { class: `edge${(f.hiEdges ?? []).some(e => same(a, b, e)) ? ' on' : ''}`, d: `M${x1} ${y1} L${x2} ${y2}` }));
   });
   f.cells.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, b) => { const [ax, ay] = pos(a[1]), [bx, by] = pos(b[1]); return (ax + ay) - (bx + by); }) // back to front
-    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, y); });
+    .forEach(([v, i]) => { const [x, y] = pos(i); cube(g, x, 0, v, f.hi?.includes(i), !prev || !prev.cells.includes(v), null, i, y, .5); });
   if (f.label) {
     const [x, y] = pos(f.label.i), [px, py] = P(x + .5, y + .5, H), w = f.label.text.length * 7.4 + 22;
     const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
