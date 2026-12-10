@@ -16,7 +16,7 @@ export const arrays = {
   lessons: [
     {
       title: T('A row of boxes', 'Sebaris kotak'), summary: T('Keeping several things together.', 'Menyimpan beberapa hal sekaligus.'),
-      code: { js: ['const nums = [7, 3, 9, 4];', 'nums.length;', 'nums[0];', 'nums[3];'], py: ['nums = [7, 3, 9, 4]', 'len(nums)', 'nums[0]', 'nums[3]'] },
+      code: { js: ['const nums = [7, 3, 9, 4];', 'console.log(nums.length);', 'console.log(nums[0]);', 'console.log(nums[3]);'], py: ['nums = [7, 3, 9, 4]', 'print(len(nums))', 'print(nums[0])', 'print(nums[3])'] },
       notes: [
         MAKE,
         T('Asks how many boxes there are. The answer is 4.', 'Bertanya ada berapa kotak. Jawabannya 4.'),
@@ -30,6 +30,7 @@ export const arrays = {
         S('You can ask how many boxes there are. Here there are 4.', 'Kamu bisa bertanya ada berapa kotak. Di sini ada 4.', 1, f(A, [0, 1, 2, 3], lab(3, 'length is 4', 'panjangnya 4'))),
         S('To get something out, say which box you want. nums[0] means "the thing in box 0", which is 7.', 'Untuk mengambil isinya, sebutkan kotak mana yang kamu mau. nums[0] artinya "isi kotak 0", yaitu 7.', 2, f(A, [0], lab(0, 'nums[0] is 7', 'nums[0] adalah 7'))),
         S('The last box is number 3, one less than the length, because we start counting at 0.', 'Kotak terakhir bernomor 3, satu kurang dari panjangnya, karena kita mulai menghitung dari 0.', 3, f(A, [3], lab(3, 'last box is 3', 'kotak terakhir 3'))),
+        S('There is no box 4. Asking for it gives undefined in JavaScript, and stops Python with an error.', 'Tidak ada kotak 4. Memintanya menghasilkan undefined di JavaScript, dan menghentikan Python dengan error.', 3, f(A)),
       ],
     },
     {
@@ -47,7 +48,7 @@ export const arrays = {
         S('To change a value, put something new in its box. nums[1] = 5 puts a 5 into box 1.', 'Untuk mengubah nilai, taruh isi baru di kotaknya. nums[1] = 5 menaruh angka 5 ke kotak 1.', 1, f([7, 5, 9, 4], [1], lab(1, 'was 3', 'tadinya 3'))),
         S('The 3 is gone, replaced by the 5. The row still has four boxes.', 'Angka 3 hilang, digantikan angka 5. Barisan tetap punya empat kotak.', 1, f([7, 5, 9, 4])),
         S('To add a value, put it at the end. push (in Python, append) makes the row one box longer.', 'Untuk menambah nilai, taruh di ujung. push (di Python, append) membuat barisan satu kotak lebih panjang.', 2, f([7, 5, 9, 4, 8], [4], lab(4, 'new box', 'kotak baru'))),
-        S('To take the last value off, use pop. It removes the last box and gives you its value, 8.', 'Untuk mengambil nilai terakhir, pakai pop. Ia menghapus kotak terakhir dan memberikan nilainya, 8.', 3, f([7, 5, 9, 4], [3], lab(3, 'pop gave 8', 'pop memberi 8'))),
+        S('To take the last value off, use pop. It removes the last box and gives you its value, 8.', 'Untuk mengambil nilai terakhir, pakai pop. Ia menghapus kotak terakhir dan memberikan nilainya, 8.', 3, f([7, 5, 9, 4], [3], lab(3, '4 is last again', '4 terakhir lagi'))),
       ],
     },
     {
@@ -56,6 +57,7 @@ export const arrays = {
       notes: [MAKE, T('Squeezes a 5 into box 1 and moves every box after it one place to the right.', 'Menyelipkan angka 5 ke kotak 1 dan menggeser semua kotak sesudahnya satu tempat ke kanan.')],
       quiz: { q: T('Why is adding at the front of a very long row slow?', 'Kenapa menambah di depan barisan yang sangat panjang itu lambat?'), options: [T('Every value after it has to shift over', 'Semua nilai sesudahnya harus bergeser'), T('The computer has to count the boxes first', 'Komputer harus menghitung kotaknya dulu'), T('The new value is bigger', 'Nilai barunya lebih besar')], answer: 0, why: T('There is no spare room, so all the values move one place to the right to make a gap.', 'Tidak ada ruang kosong, jadi semua nilai bergeser satu tempat ke kanan untuk membuat celah.') },
       steps: [
+        S('We start with our row of four boxes.', 'Kita mulai dengan barisan empat kotak kita.', 0, f(A)),
         S('Now we want to put a 5 in box 1, between the 7 and the 3.', 'Sekarang kita ingin menaruh angka 5 di kotak 1, di antara 7 dan 3.', 1, f(A, [1], lab(1, 'put it here', 'taruh di sini'))),
         S('The boxes sit side by side, so there is no room. Everything from box 1 onward has to step one place to the right.', 'Kotak-kotak berdampingan, jadi tidak ada ruang. Semua mulai dari kotak 1 harus bergeser satu tempat ke kanan.', 1, f([7, null, 3, 9, 4], [2, 3, 4], lab(2, 'moving over', 'bergeser'))),
         S('Now there is a gap, and the 5 goes in.', 'Sekarang ada celah, dan angka 5 masuk.', 1, f([7, 5, 3, 9, 4], [1], lab(1, 'new', 'baru'))),

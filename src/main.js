@@ -18,7 +18,7 @@ for (const k in UI_LANGS) { const b = $('button', '', UI_LANGS[k]); b.dataset.k 
 // The logo is the same isometric box the lessons draw (also used as the favicon in index.html).
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="lt" d="M16 3 28 9.5 16 16 4 9.5Z"/><path class="ll" d="M4 9.5 16 16V29L4 22.5Z"/><path class="lr" d="M28 9.5 16 16V29L28 22.5Z"/></svg>';
 const logo = $('span', 'logo'); logo.innerHTML = LOGO;
-const brand = $('a', 'brand'); brand.href = '#/'; brand.append(logo, $('b', '', 'Algo Learn'));
+const brand = $('a', 'brand'); brand.href = '#/'; brand.ariaLabel = 'Algo Learn'; brand.append(logo, $('b', '', 'Algo Learn'));
 const theme = $('button', 'icon');
 // accent colour: three choices, remembered; the logo and favicon follow it
 const ACCENTS = { blue: ['#2563eb', T('Blue', 'Biru')], green: ['#15803d', T('Green', 'Hijau')], coral: ['#c24f39', T('Coral', 'Koral')] };
@@ -35,7 +35,7 @@ function favicon() { // the tab icon is the logo box in the current accent
 }
 bar.append(menu, brand, $('span', 'grow'), picker, uiBox, theme);
 app.append(bar, side, scrim, main);
-const toggleSide = on => document.body.classList.toggle('open', on);
+const toggleSide = on => menu.setAttribute('aria-expanded', document.body.classList.toggle('open', on));
 menu.onclick = () => toggleSide(); scrim.onclick = () => toggleSide(false);
 
 const paintTheme = () => { const dark = document.documentElement.dataset.theme === 'dark'; theme.textContent = dark ? '☀' : '☾'; theme.ariaLabel = t(dark ? 'toLight' : 'toDark'); };
@@ -161,15 +161,21 @@ function lesson(l) {
   main.replaceChildren(stage, panel);
 
   // Only the code changes when the language does; `still` skips the highlight flash so nothing else blinks.
+  let asking = false; // during the quiz the code stays up, with no line highlighted
   function showCode(still) {
     code.classList.toggle('still', !!still);
-    code.replaceChildren(...l.code[lang].map((t, i) => { const d = $('div', `ln${i === l.steps[step].line ? ' on' : ''}`); d.append($('i', '', i + 1), t); return d; }));
+    code.replaceChildren(...l.code[lang].map((t, i) => { const d = $('div', `ln${!asking && i === l.steps[step].line ? ' on' : ''}`); d.append($('i', '', i + 1), t); return d; }));
     [...tabs.children].forEach((b, i) => b.classList.toggle('on', Object.keys(LANGS)[i] === lang));
   }
   function paint() {
+    asking = false;
     const s = l.steps[step];
-    const fr = s.frame, items = fr.cells.map(v => v ?? t('empty')).join(', ');
-    drawFrame(stage, l.topic, fr, prev, t({ stack: 'pile', queue: 'line', list: 'chain', tree: 'treeAria', graph: 'graphAria' }[l.topic.diagram] ?? 'row', { n: fr.cells.length, items })); prev = fr;
+    const fr = s.frame, d = l.topic.diagram, filled = fr.cells.filter(v => v != null);
+    // screen readers get the names and the connections too, not only the values
+    const pairs = d === 'list' ? fr.links ?? fr.cells.slice(1).map((_, i) => [i, i + 1]) : d === 'tree' ? fr.cells.slice(1).map((_, i) => [i >> 1, i + 1]) : d === 'graph' ? fr.edges : [];
+    const items = [filled.length ? fr.cells.map((v, i) => (fr.names?.[i] ? `${fr.names[i]}: ` : '') + (v ?? t('empty'))).join(', ') : t('empty'),
+      ...pairs.map(([a, b]) => `${fr.cells[a]} ${d === 'graph' ? '–' : '→'} ${fr.cells[b]}`)].join('; ');
+    drawFrame(stage, l.topic, fr, prev, t({ stack: 'pile', queue: 'line', list: 'chain', tree: 'treeAria', graph: 'graphAria' }[d] ?? 'row', { n: filled.length, items })); prev = fr;
     say.textContent = tr(s.say); say.classList.remove('swap'); void say.offsetWidth; say.classList.add('swap');
     showCode();
     note.replaceChildren($('b', '', t('plain')), $('span', '', tr(l.notes?.[s.line])));
@@ -178,6 +184,7 @@ function lesson(l) {
     segs.append(...l.steps.map((_, i) => { const d = $('button', `seg${i === step ? ' on' : i < step ? ' past' : ''}`); d.ariaLabel = t('step', { n: i + 1 }); d.onclick = () => { step = i; paint(); }; return d; }));
     dots.replaceChildren($('span', 'steplabel', t('stepOf', { n: step + 1, m: l.steps.length })), segs);
     back.disabled = !step;
+    panel.scrollTop = 0; // each step starts at the explanation
     const last = step === l.steps.length - 1, nxt = flat[flat.indexOf(l) + 1];
     next.textContent = last ? t(nxt ? 'finish' : 'finishLast') : t('next');
   }
@@ -190,7 +197,7 @@ function lesson(l) {
     row.append(go, again);
     card.setAttribute('role', 'status');
     card.append($('span', 'tick', '✓'), $('h2', '', t('nice')), $('p', '', t(nxt ? 'doneMore' : 'doneAll', { title: tr(l.title) })), row);
-    panel.replaceChildren(head, card); go.focus();
+    panel.replaceChildren(head, card); panel.scrollTop = 0; go.focus();
   }
   // one question after the last step: a wrong pick is disabled so the learner tries another; "Skip" is always there
   function showQuiz() {
@@ -198,7 +205,7 @@ function lesson(l) {
     const card = $('div', 'done-card quiz'), opts = $('div', 'opts'), msg = $('p', 'qmsg'), row = $('div', 'row');
     msg.setAttribute('aria-live', 'polite');
     const skip = $('button', 'btn', t('skip')); skip.onclick = showDone; row.append(skip);
-    q.options.forEach((o, k) => {
+    q.options.map((o, k) => [o, k]).sort(() => Math.random() - .5).forEach(([o, k]) => { // shuffled, so position gives nothing away
       const b = $('button', 'opt', tr(o));
       b.onclick = () => {
         if (k !== q.answer) { b.disabled = true; b.classList.add('wrong'); msg.textContent = t('wrong'); return; }
@@ -208,8 +215,9 @@ function lesson(l) {
       };
       opts.append(b);
     });
-    card.append($('span', 'qlabel', t('quiz')), $('h2', '', tr(q.q)), opts, msg, row);
-    panel.replaceChildren(head, card); opts.firstChild.focus();
+    asking = true; showCode(true);
+    card.append($('span', 'qlabel', t('quiz')), $('h2', '', tr(q.q)), ...(q.code ? [ed] : []), opts, msg, row);
+    panel.replaceChildren(head, card); panel.scrollTop = 0; opts.firstChild.focus({ preventScroll: true }); // the question stays in view
   }
   next.onclick = () => {
     if (step < l.steps.length - 1) { step++; return paint(); }
@@ -221,13 +229,14 @@ function lesson(l) {
 
 // ---- router: #/  or  #/<topic>/<n> ----
 function route() {
-  toggleSide(false); clearInterval(heroTimer);
+  toggleSide(false); clearInterval(heroTimer); main.scrollTop = 0;
   const id = location.hash.replace(/^#\//, ''), l = find(id), tp = topics.find(x => x.id === id);
   if (l) lesson(l); else if (tp) topicPage(tp); else if (!id) home(); else location.hash = '#/';
 }
 main.tabIndex = -1;
 addEventListener('hashchange', route);
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('open')) { toggleSide(false); return menu.focus(); }
   if (!cur || e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey) return;
   const btns = main.querySelectorAll('.nav .btn');
   if (e.key === 'ArrowRight') btns[1]?.click(); else if (e.key === 'ArrowLeft') btns[0]?.click();

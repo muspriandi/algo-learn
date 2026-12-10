@@ -1,5 +1,6 @@
 import { variables } from './variables.js';
 import { integers, floats, booleans, characters } from './types.js';
+import { flow } from './flow.js';
 import { arrays } from './arrays.js';
 import { stacks } from './stacks.js';
 import { queues } from './queues.js';
@@ -8,7 +9,7 @@ import { hashtables } from './hashtables.js';
 import { trees } from './trees.js';
 import { graphs } from './graphs.js';
 
-export const topics = [variables, integers, floats, booleans, characters, arrays, stacks, queues, linkedlists, hashtables, trees, graphs];
+export const topics = [variables, integers, floats, booleans, characters, flow, arrays, stacks, queues, linkedlists, hashtables, trees, graphs];
 // Topics grouped by category, in the order they first appear.
 export const categories = [...new Map(topics.map(t => [t.category.id, t.category])).values()];
 // Lesson ids are "<topic>/<n>" (1-based), matching the URL #/arrays/1.

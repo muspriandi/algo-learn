@@ -30,20 +30,20 @@ export const integers = {
     },
     {
       title: T('Times, divide and leftovers', 'Kali, bagi, dan sisa'), summary: T('Three more things to do with integers.', 'Tiga hal lagi yang bisa dilakukan dengan integer.'),
-      code: { js: ['let a = 8;', 'let twice = a * 2;', 'let half = a / 2;', 'let left = a % 3;'], py: ['a = 8', 'twice = a * 2', 'half = a / 2', 'left = a % 3'] },
+      code: { js: ['let a = 8;', 'let twice = a * 2;', 'let half = Math.trunc(a / 2);', 'let left = a % 3;'], py: ['a = 8', 'twice = a * 2', 'half = a // 2', 'left = a % 3'] },
       notes: [
         T('Makes a box named a holding 8.', 'Membuat kotak bernama a yang berisi 8.'),
         T('Multiplies a by 2. The star * means times. The answer is 16.', 'Mengalikan a dengan 2. Tanda bintang * berarti kali. Hasilnya 16.'),
-        T('Divides a by 2. The slash / means divide. The answer is 4.', 'Membagi a dengan 2. Tanda garis miring / berarti bagi. Hasilnya 4.'),
+        T('Divides a by 2 and keeps only the whole part. The answer is 4. Python writes this as //, and JavaScript uses Math.trunc.', 'Membagi a dengan 2 dan hanya menyimpan bagian bulatnya. Hasilnya 4. Python menulisnya dengan //, dan JavaScript memakai Math.trunc.'),
         T('Finds what is left over after sharing 8 into groups of 3. The % sign gives 2.', 'Mencari yang tersisa setelah 8 dibagi ke kelompok berisi 3. Tanda % memberi 2.'),
       ],
       quiz: { q: T('What is  8 % 3 ?', 'Berapa  8 % 3 ?'), options: ['2', '5', '0'], answer: 0, why: T('3 fits into 8 two times (that is 6), and 2 is left over.', '3 muat 2 kali di dalam 8 (yaitu 6), dan tersisa 2.') },
       steps: [
         S('We start with a box a holding 8.', 'Kita mulai dengan kotak a yang berisi 8.', 0, v([8], ['a'], [0])),
         S('The star means times. a * 2 is 8 times 2, which is 16.', 'Tanda bintang berarti kali. a * 2 adalah 8 kali 2, yaitu 16.', 1, v([8, 16], ['a', 'twice'], [1], lab(1, 'twice: 16', 'dua kali: 16'))),
-        S('The slash means divide. a / 2 is 8 shared into 2 equal parts, which is 4.', 'Garis miring berarti bagi. a / 2 adalah 8 dibagi ke 2 bagian sama besar, yaitu 4.', 2, v([8, 16, 4], ['a', 'twice', 'half'], [2], lab(2, 'half: 4', 'setengah: 4'))),
+        S('Now we divide by 2 and keep only whole numbers: 4. With 7 we would get 3, not 3.5. Python writes // and JavaScript uses Math.trunc.', 'Sekarang kita membagi dengan 2 dan hanya menyimpan bilangan bulat: 4. Dengan 7 hasilnya 3, bukan 3.5. Python menulis // dan JavaScript memakai Math.trunc.', 2, v([8, 16, 4], ['a', 'twice', 'half'], [2], lab(2, 'half: 4', 'setengah: 4'))),
         S('Sometimes sharing leaves something over. 8 in groups of 3 makes 2 groups (that is 6), and 2 are left. The % sign gives the leftover: 8 % 3 is 2.', 'Kadang berbagi menyisakan sesuatu. 8 dalam kelompok berisi 3 menjadi 2 kelompok (yaitu 6), dan 2 tersisa. Tanda % memberi sisanya: 8 % 3 adalah 2.', 3, v([8, 16, 4, 2], ['a', 'twice', 'half', 'left'], [3], lab(3, 'left over: 2', 'sisa: 2'))),
-        S('Programs use % to tell odd from even. A number % 2 is 0 if it is even, and 1 if it is odd.', 'Program memakai % untuk membedakan ganjil dan genap. Sebuah angka % 2 adalah 0 bila genap, dan 1 bila ganjil.', 3, v([8, 16, 4, 2], ['a', 'twice', 'half', 'left'])),
+        S('Programs use % to tell odd from even. If a number % 2 is 0, it is even. If not, it is odd.', 'Program memakai % untuk membedakan ganjil dan genap. Bila sebuah angka % 2 adalah 0, ia genap. Bila bukan, ia ganjil.', 3, v([8, 16, 4, 2], ['a', 'twice', 'half', 'left'])),
       ],
     },
   ],
@@ -51,24 +51,25 @@ export const integers = {
 
 export const floats = {
   category: dataType, id: 'floats', diagram: 'variable', title: T('Float', 'Float'),
-  preview: v([2.5, 0.75], ['price', 'weight'], [0]),
+  preview: v([2.5, 0.75], ['length', 'weight'], [0]),
   blurb: T('Numbers with a decimal point.', 'Bilangan dengan titik desimal.'),
   lessons: [
     {
       title: T('Numbers with a point', 'Angka dengan titik'), summary: T('When whole numbers are not enough.', 'Saat bilangan bulat tidak cukup.'),
-      code: { js: ['let price = 2.5;', 'let extra = 1.25;', 'let total = price + extra;'], py: ['price = 2.5', 'extra = 1.25', 'total = price + extra'] },
+      code: { js: ['let weight = 2.5;', 'let extra = 1.25;', 'let total = weight + extra;'], py: ['weight = 2.5', 'extra = 1.25', 'total = weight + extra'] },
       notes: [
-        T('Makes a box named price holding 2.5.', 'Membuat kotak bernama price yang berisi 2.5.'),
+        T('Makes a box named weight holding 2.5.', 'Membuat kotak bernama weight yang berisi 2.5.'),
         T('Makes a box named extra holding 1.25.', 'Membuat kotak bernama extra yang berisi 1.25.'),
         T('Adds the two boxes: 2.5 + 1.25 is 3.75, kept in total.', 'Menjumlahkan kedua kotak: 2.5 + 1.25 adalah 3.75, disimpan di total.'),
       ],
       quiz: { q: T('Which of these is a float?', 'Mana di antara ini yang merupakan float?'), options: ['3.14', '3', '"3.14"'], answer: 0, why: T('A float has a decimal point. 3 is an integer, and "3.14" in quotes is text.', 'Float punya titik desimal. 3 adalah integer, dan "3.14" dalam tanda kutip adalah teks.') },
       steps: [
-        S('Prices, weights and distances are often not whole numbers. A coffee can cost 2.5 dollars.', 'Harga, berat, dan jarak sering kali bukan bilangan bulat. Secangkir kopi bisa berharga 2,5 dolar.', 0, v([2.5], ['price'], [0])),
-        S('A number with a decimal point is called a float. 2.5 is a float, and so is 1.25.', 'Angka dengan titik desimal disebut float. 2.5 adalah float, begitu juga 1.25.', 1, v([2.5, 1.25], ['price', 'extra'], [1], lab(1, 'float', 'float'))),
-        S('In code we write the decimal point as a dot, not a comma: 2.5, not 2,5.', 'Di kode kita menulis titik desimal sebagai titik, bukan koma: 2.5, bukan 2,5.', 1, v([2.5, 1.25], ['price', 'extra'])),
-        S('Adding floats works just like adding integers. 2.5 + 1.25 is 3.75.', 'Menjumlahkan float sama seperti menjumlahkan integer. 2.5 + 1.25 adalah 3.75.', 2, v([2.5, 1.25, 3.75], ['price', 'extra', 'total'], [2], lab(2, 'total: 3.75', 'total: 3.75'))),
-        S('Use floats for measuring, like a price or a weight. Use integers for counting.', 'Pakai float untuk mengukur, seperti harga atau berat. Pakai integer untuk menghitung.', 2, v([2.5, 1.25, 3.75], ['price', 'extra', 'total'])),
+        S('Weights, heights and distances are often not whole numbers. A bag of apples can weigh 2.5 kilos.', 'Berat, tinggi, dan jarak sering kali bukan bilangan bulat. Sekantong apel bisa berbobot 2,5 kilo.', 0, v([2.5], ['weight'], [0])),
+        S('A number with a decimal point is called a float. 2.5 is a float, and so is 1.25. Python keeps integers and floats apart, while JavaScript calls them all numbers.', 'Angka dengan titik desimal disebut float. 2.5 adalah float, begitu juga 1.25. Python membedakan integer dan float, sedangkan JavaScript menyebut semuanya number.', 1, v([2.5, 1.25], ['weight', 'extra'], [1], lab(1, 'float', 'float'))),
+        S('In code we write the decimal point as a dot, not a comma: 2.5, not 2,5.', 'Di kode kita menulis titik desimal sebagai titik, bukan koma: 2.5, bukan 2,5.', 1, v([2.5, 1.25], ['weight', 'extra'])),
+        S('We add floats with + too. 2.5 + 1.25 is 3.75.', 'Float juga dijumlahkan dengan +. 2.5 + 1.25 adalah 3.75.', 2, v([2.5, 1.25, 3.75], ['weight', 'extra', 'total'], [2], lab(2, 'total: 3.75', 'total: 3.75'))),
+        S('Careful: computers keep most decimals only approximately. 0.1 + 0.2 shows 0.30000000000000004, not exactly 0.3.', 'Hati-hati: komputer menyimpan sebagian besar desimal hanya secara perkiraan. 0.1 + 0.2 menampilkan 0.30000000000000004, bukan tepat 0.3.', 2, v([0.1, 0.2, '≈0.3'], ['a', 'b', 'sum'], [2], lab(2, 'not exactly 0.3', 'tidak tepat 0.3'))),
+        S('Use floats for measuring, like a weight. Use integers for counting. For money, count in cents: 250 instead of 2.50.', 'Pakai float untuk mengukur, seperti berat. Pakai integer untuk menghitung. Untuk uang, hitung dalam sen: 250, bukan 2.50.', 2, v([2.5, 1.25, 3.75], ['weight', 'extra', 'total'])),
       ],
     },
     {
@@ -76,7 +77,7 @@ export const floats = {
       code: { js: ['let pi = 3.14159;', 'let short = pi.toFixed(2);', 'let whole = Math.round(pi);'], py: ['pi = 3.14159', 'short = round(pi, 2)', 'whole = round(pi)'] },
       notes: [
         T('Makes a box named pi holding 3.14159.', 'Membuat kotak bernama pi yang berisi 3.14159.'),
-        T('Keeps only 2 numbers after the point: 3.14. JavaScript uses toFixed(2) and Python uses round(pi, 2).', 'Hanya menyimpan 2 angka setelah titik: 3.14. JavaScript memakai toFixed(2) dan Python memakai round(pi, 2).'),
+        T('Keeps only 2 numbers after the point: 3.14. JavaScript toFixed(2) gives it back as text, while Python round(pi, 2) gives a number.', 'Hanya menyimpan 2 angka setelah titik: 3.14. toFixed(2) di JavaScript mengembalikannya sebagai teks, sedangkan round(pi, 2) di Python memberi angka.'),
         T('Rounds to the nearest whole number: 3.', 'Membulatkan ke bilangan bulat terdekat: 3.'),
       ],
       quiz: { q: T('What is 3.14159 rounded to the nearest whole number?', 'Berapa 3.14159 bila dibulatkan ke bilangan bulat terdekat?'), options: ['3', '4', '3.1'], answer: 0, why: T('3.14159 is closer to 3 than to 4.', '3.14159 lebih dekat ke 3 daripada ke 4.') },
@@ -84,7 +85,7 @@ export const floats = {
         S('Some floats are very long. This box holds pi, which is 3.14159.', 'Beberapa float sangat panjang. Kotak ini berisi pi, yaitu 3.14159.', 0, v([3.14159], ['pi'], [0])),
         S('Often we only want a few numbers after the point. Rounding to 2 places keeps 3.14.', 'Sering kita hanya ingin beberapa angka setelah titik. Membulatkan ke 2 angka menyisakan 3.14.', 1, v([3.14159, 3.14], ['pi', 'short'], [1], lab(1, '2 places: 3.14', '2 angka: 3.14'))),
         S('We can also round to the nearest whole number. 3.14159 is closer to 3 than to 4, so we get 3.', 'Kita juga bisa membulatkan ke bilangan bulat terdekat. 3.14159 lebih dekat ke 3 daripada ke 4, jadi kita mendapat 3.', 2, v([3.14159, 3.14, 3], ['pi', 'short', 'whole'], [2], lab(2, 'nearest whole: 3', 'terdekat: 3'))),
-        S('Rounding makes a neat answer to show on a screen, like a price with two decimals.', 'Pembulatan membuat jawaban yang rapi untuk ditampilkan di layar, seperti harga dengan dua desimal.', 2, v([3.14159, 3.14, 3], ['pi', 'short', 'whole'])),
+        S('Rounding makes a neat answer to show on a screen. Exact halves can surprise you: for 2.5, JavaScript gives 3 but Python gives 2.', 'Pembulatan membuat jawaban rapi untuk ditampilkan di layar. Angka tepat setengah bisa mengejutkan: untuk 2.5, JavaScript memberi 3 tetapi Python memberi 2.', 2, v([3.14159, 3.14, 3], ['pi', 'short', 'whole'])),
       ],
     },
   ],
@@ -167,6 +168,7 @@ export const characters = {
       ],
       quiz: { q: T('How many characters are in "Hi Ana"?', 'Ada berapa karakter dalam "Hi Ana"?'), options: ['5', '6', '2'], answer: 1, why: T('H, i, a space, A, n, a: six characters. The space counts.', 'H, i, spasi, A, n, a: enam karakter. Spasi ikut dihitung.') },
       steps: [
+        S('First, a holds the text Hi.', 'Pertama, a berisi teks Hi.', 0, v(['Hi'], ['a'], [0])),
         S('Here are two pieces of text, a and b.', 'Ini dua potongan teks, a dan b.', 1, v(['Hi', 'Ana'], ['a', 'b'], [0, 1])),
         S('A plus sign joins text together. "Hi" + " " + "Ana" makes "Hi Ana".', 'Tanda plus menggabungkan teks. "Hi" + " " + "Ana" menjadi "Hi Ana".', 2, v(['Hi', 'Ana', 'Hi Ana'], ['a', 'b', 'both'], [2], lab(2, 'joined', 'digabung'))),
         S('The " " in the middle is a space. A space is a character too.', '" " di tengah adalah spasi. Spasi juga sebuah karakter.', 2, v(['Hi', 'Ana', 'Hi Ana'], ['a', 'b', 'both'], [2], lab(2, 'space is a character', 'spasi adalah karakter'))),
