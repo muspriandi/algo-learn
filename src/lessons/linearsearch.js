@@ -55,7 +55,7 @@ const notes = [
 ];
 
 // Lesson 3 pictures: g(cells, hi, seen, found, checks, label) draws a finished or half-done search without running one.
-const g = (cells, hi, seen, found, k, label) => ({ cells, hi, seen, found, count: T(`checks: ${k}`, `pengecekan: ${k}`), label: label && { i: label[0], text: T(label[1], label[2]) } });
+export const g = (cells, hi, seen, found, k, label) => ({ cells, hi, seen, found, count: T(`checks: ${k}`, `pengecekan: ${k}`), label: label && { i: label[0], text: T(label[1], label[2]) } });
 const ALL4 = [0, 1, 2, 3], R8 = [7, 3, 9, 4, 6, 1, 8, 2];
 const cost = [
   S('How much work is a search? Count the checks. If the number is in the first box, we are lucky: one check and we stop.', 'Seberapa berat sebuah pencarian? Hitung pengecekannya. Kalau angkanya di kotak pertama, kita beruntung: satu pengecekan lalu berhenti.', 4, g(SAMPLE, [0], [], 0, 1, [0, '1 check', '1 pengecekan'])),
@@ -82,7 +82,7 @@ export const linearsearch = {
     },
     {
       title: T('Try it yourself', 'Coba sendiri'), summary: T('Type your own row and target, then watch it run.', 'Ketik barisan dan angka incaranmu, lalu lihat jalannya.'),
-      ...search(SAMPLE, 4), notes, play: search,
+      ...search(SAMPLE, 4), notes, play: search, sample: [SAMPLE, 4],
       quiz: { q: T('The number is not in the row at all. How many boxes does linear search check?', 'Angkanya sama sekali tidak ada di barisan. Berapa kotak yang diperiksa linear search?'), options: [T('All of them', 'Semuanya'), T('Only the first', 'Hanya yang pertama'), T('None', 'Tidak ada')], answer: 0, why: T('It cannot know the number is missing until it has looked in every box. That is why a longer row takes longer.', 'Ia baru tahu angkanya tidak ada setelah melihat semua kotak. Karena itu barisan yang lebih panjang butuh waktu lebih lama.') },
     },
   ],
