@@ -162,7 +162,7 @@ function lesson(l) {
   if (l.play) say.classList.add('sr'), note.classList.add('sr'); // the picture explains itself here; screen readers still get the text
   const parts = [head, ...(l.play ? [ctl] : []), say, nav, ed, note];
   let shown = [[], 0]; // the row and target on screen: the shortcut buttons below build on them
-  const run = (arr, target) => { shown = [arr, target]; Object.assign(l, l.play(arr, target)); step = 0; prev = null; tarr.value = arr.join(', '); ttgt.value = target; tbad.textContent = ''; stop(); paint(); };
+  const run = (arr, target) => { if (l.sorted) arr = [...arr].sort((a, b) => a - b); shown = [arr, target]; Object.assign(l, l.play(arr, target)); step = 0; prev = null; tarr.value = arr.join(', '); ttgt.value = target; tbad.textContent = ''; stop(); paint(); };
   const stop = () => { clearInterval(heroTimer); play.textContent = t('tryPlay'); };
   if (l.play) {
     tbad.setAttribute('role', 'alert'); rnd.type = play.type = 'button';
@@ -179,7 +179,8 @@ function lesson(l) {
       const msg = bad !== undefined ? t('tryNaN', { x: bad || '?' }) : arr.length < 2 ? t('tryFew') : arr.length > 8 ? t('tryMany', { n: arr.length, k: arr.length - 8 }) : '';
       if (msg) return void (tbad.textContent = msg);
       if (!num(target)) return void (tbad.textContent = t('tryBadTarget'));
-      run(arr.map(Number), +target);
+      const nums = arr.map(Number); run(nums, +target);
+      if (l.sorted && nums.some((v, i) => v > (nums[i + 1] ?? Infinity))) tbad.textContent = t('trySorted'); // run() sorted them
     };
     rnd.onclick = () => { const arr = Array.from({ length: 5 }, () => 1 + Math.floor(Math.random() * 30)); run(arr, Math.random() < .7 ? arr[Math.floor(Math.random() * 5)] : 31); };
     play.onclick = () => { // one step every 1.2 s; reuses heroTimer, which the router clears when you leave
@@ -258,7 +259,7 @@ function lesson(l) {
     if (step < l.steps.length - 1) { step++; return paint(); }
     stop(); showQuiz();
   };
-  if (l.play) run([7, 3, 9, 4], 4); else paint();
+  if (l.play) run(...l.sample); else paint();
   drawSide();
   main.focus({ preventScroll: true });
 }

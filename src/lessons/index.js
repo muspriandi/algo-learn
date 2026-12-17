@@ -9,8 +9,9 @@ import { hashtables } from './hashtables.js';
 import { trees } from './trees.js';
 import { graphs } from './graphs.js';
 import { linearsearch } from './linearsearch.js';
+import { binarysearch } from './binarysearch.js';
 
-export const topics = [variables, integers, floats, booleans, characters, flow, arrays, stacks, queues, hashtables, linkedlists, trees, graphs, linearsearch];
+export const topics = [variables, integers, floats, booleans, characters, flow, arrays, stacks, queues, hashtables, linkedlists, trees, graphs, linearsearch, binarysearch];
 // Topics grouped by category, in the order they first appear.
 export const categories = [...new Map(topics.map(t => [t.category.id, t.category])).values()];
 // Lesson ids are "<topic>/<n>" (1-based), matching the URL #/arrays/1.

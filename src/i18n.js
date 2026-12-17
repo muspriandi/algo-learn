@@ -68,6 +68,7 @@ const UI = {
   tryRow: T('numbers', 'numbers'),
   tryTarget: T('target', 'target'),
   tryRandom: T('Random', 'Acak'),
+  trySorted: T('Binary search needs the row in order, so it was sorted from smallest to largest.', 'Binary search butuh barisan yang berurutan, jadi diurutkan dari yang terkecil ke terbesar.'),
   tryCases: T('Try:', 'Coba:'),
   tryFirst: T('First box', 'Kotak pertama'),
   tryLast: T('Last box', 'Kotak terakhir'),

@@ -57,7 +57,7 @@ export function drawArray(host, f, prev) {
   const cells = f.ends ? [...f.cells, ...Array(Math.max(0, 4 - f.cells.length)).fill(null)] : f.cells, n = Math.max(cells.length, f.names ? 3 : 0); // names: a few named boxes keep a steady size
   const step = f.ends ? 1.4 : 1; // round pieces need air between them; boxes sit side by side
   // Centre on the boxes that are drawn (m of them): their middle is (m - 1) * C / 2. The width only depends on n, so the scale stays steady.
-  const m = cells.length, W = (n * step + 1) * C + 100, left = (m - 1) * step * C / 2 - W / 2, top = P(0, 0, H)[1] - (f.count ? 92 : 56), // search frames keep room for the readout above the row
+  const m = cells.length, W = (n * step + 1) * C + 100, left = (m - 1) * step * C / 2 - W / 2, top = P(0, 0, H)[1] - (f.count ? 56 + 18 * (f.rows ?? 2) : 56), // search frames keep room for the readout above the row (rows: how many text lines it has)
     bottom = P(m * step, 1, 0)[1] + 64;
   const svg = el('svg', { viewBox: `${left} ${top} ${W} ${bottom - top}`, role: 'img', class: 'iso',
     'aria-label': f.aria });
@@ -82,7 +82,7 @@ export function drawArray(host, f, prev) {
     tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
   }
   if (f.count) svg.append(el('text', { class: 'count', x: left + 14, y: top + 24 }, f.count)); // search: checks so far
-  if (f.vars) svg.append(el('text', { class: 'count', x: left + 14, y: top + 44 }, f.vars)); // and the variable the code keeps
+  f.vars?.split('\n').forEach((line, j) => svg.append(el('text', { class: 'count', x: left + 14, y: top + 44 + 20 * j }, line))); // and the variables the code keeps, one per line
   host.replaceChildren(svg);
 }
 
