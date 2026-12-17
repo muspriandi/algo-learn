@@ -6,3 +6,4 @@ export const basics = { id: 'basics', title: T('Basics', 'Dasar') };
 export const dataType = { id: 'data-type', title: T('Data type', 'Tipe data') };
 export const programFlow = { id: 'flow', title: T('Program flow', 'Alur program') };
 export const dataStructure = { id: 'data-structure', title: T('Data structure', 'Struktur data') };
+export const algorithm = { id: 'algorithm', title: T('Algorithm', 'Algoritma') };
