@@ -57,7 +57,8 @@ export function drawArray(host, f, prev) {
   const cells = f.ends ? [...f.cells, ...Array(Math.max(0, 4 - f.cells.length)).fill(null)] : f.cells, n = Math.max(cells.length, f.names ? 3 : 0); // names: a few named boxes keep a steady size
   const step = f.ends ? 1.4 : 1; // round pieces need air between them; boxes sit side by side
   // Centre on the boxes that are drawn (m of them): their middle is (m - 1) * C / 2. The width only depends on n, so the scale stays steady.
-  const m = cells.length, W = (n * step + 1) * C + 100, left = (m - 1) * step * C / 2 - W / 2, top = P(0, 0, H)[1] - 56, bottom = P(m * step, 1, 0)[1] + 64;
+  const m = cells.length, W = (n * step + 1) * C + 100, left = (m - 1) * step * C / 2 - W / 2, top = P(0, 0, H)[1] - (f.count ? 92 : 56), // search frames keep room for the readout above the row
+    bottom = P(m * step, 1, 0)[1] + 64;
   const svg = el('svg', { viewBox: `${left} ${top} ${W} ${bottom - top}`, role: 'img', class: 'iso',
     'aria-label': f.aria });
   const g = el('g'); svg.append(g);
@@ -68,6 +69,8 @@ export function drawArray(host, f, prev) {
     const slot = f.names ? f.names[i] ?? null : !f.ends ? i : v == null ? null : n1 === 0 ? `${f.ends.front} · ${f.ends.back}` : i === 0 ? f.ends.front : i === n1 ? f.ends.back : null;
     const fresh = !prev || (f.ends ? !prev.cells.includes(v) : prev.cells[i] !== v);
     cube(g, i * step, 0, v, f.hi?.includes(i), fresh, slot, i, 0, f.ends ? .45 : 0); // a queue holds round pieces
+    if (f.seen?.includes(i)) g.lastChild.classList.add('seen'); // search: already checked
+    if (f.found === i) g.lastChild.classList.add('found');
   });
   if (f.ends && prev && count(prev.cells) > count(f.cells) && prev.cells[0] != null && f.cells[0] !== prev.cells[0]) { // served: the front box leaves
     cube(g, 0, 0, prev.cells[0], false, false, null, 0, 0, .45); g.lastChild.classList.add('gone-left');
@@ -78,6 +81,8 @@ export function drawArray(host, f, prev) {
     const tag = el('g', { class: 'tag', transform: `translate(${px} ${py - 54})` }); svg.append(tag);
     tag.append(el('rect', { x: -16, y: -13, width: w, height: 24, rx: 12 }), el('text', { x: w / 2 - 16, y: 4, 'text-anchor': 'middle' }, f.label.text), el('path', { d: 'M-5 11 L0 17 L5 11 Z' }));
   }
+  if (f.count) svg.append(el('text', { class: 'count', x: left + 14, y: top + 24 }, f.count)); // search: checks so far
+  if (f.vars) svg.append(el('text', { class: 'count', x: left + 14, y: top + 44 }, f.vars)); // and the variable the code keeps
   host.replaceChildren(svg);
 }
 

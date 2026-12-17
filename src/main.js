@@ -143,7 +143,7 @@ function heroLoop(art) {
 
 // Draw one frame in the diagram that belongs to a topic (row or pile), in the current language.
 const drawFrame = (host, topic, fr, prev, aria = '') => ({ stack: drawStack, list: drawList, tree: drawTree, graph: drawGraph }[topic.diagram] ?? drawArray)(host,
-  { ...fr, head: fr.head === false ? null : t('head'), endText: t('end'), ends: topic.diagram === 'queue' ? { front: t('front'), back: t('back2') } : undefined, label: fr.label && { ...fr.label, text: tr(fr.label.text) }, top: t('top'), empty: t('emptyPile'), aria }, prev);
+  { ...fr, head: fr.head === false ? null : t('head'), endText: t('end'), ends: topic.diagram === 'queue' ? { front: t('front'), back: t('back2') } : undefined, label: fr.label && { ...fr.label, text: tr(fr.label.text) }, count: fr.count && tr(fr.count), top: t('top'), empty: t('emptyPile'), aria }, prev);
 
 function lesson(l) {
   if (cur?.id !== l.id) step = 0;
@@ -157,7 +157,42 @@ function lesson(l) {
   nav.append(back, dots, next);
   for (const k in LANGS) { const b = $('button', k === lang ? 'on' : '', LANGS[k]); b.dataset.k = k; b.onclick = () => { lang = k; store.set('lang', k); showCode(true); }; tabs.append(b); }
   const ed = $('div', 'editor'), ebar = $('div', 'ebar'); ebar.append($('span', 'lights'), tabs); ed.append(ebar, code); // one editor window: title bar with the language tabs, then the code
-  const parts = [head, say, nav, ed, note]; panel.append(...parts);
+  // An interactive lesson (l.play) lets the learner type a row and a target; the steps and code are recomputed from them.
+  const ctl = $('form', 'try'), tarr = $('input', 'tarr'), ttgt = $('input', 'ttgt'), tbad = $('p', 'tbad'), rnd = $('button', 'btn', t('tryRandom')), play = $('button', 'btn primary', t('tryPlay'));
+  if (l.play) say.classList.add('sr'), note.classList.add('sr'); // the picture explains itself here; screen readers still get the text
+  const parts = [head, ...(l.play ? [ctl] : []), say, nav, ed, note];
+  let shown = [[], 0]; // the row and target on screen: the shortcut buttons below build on them
+  const run = (arr, target) => { shown = [arr, target]; Object.assign(l, l.play(arr, target)); step = 0; prev = null; tarr.value = arr.join(', '); ttgt.value = target; tbad.textContent = ''; stop(); paint(); };
+  const stop = () => { clearInterval(heroTimer); play.textContent = t('tryPlay'); };
+  if (l.play) {
+    tbad.setAttribute('role', 'alert'); rnd.type = play.type = 'button';
+    const lab = (k, i) => { const b = $('label', '', t(k)); b.append(i); return b; };
+    const chip = (k, pick) => { const b = $('button', 'btn chip-btn', t(k)); b.type = 'button'; b.onclick = () => run(shown[0], pick(shown[0])); return b; };
+    const none = a => { let x = 1; while (a.includes(x)) x++; return x; };
+    const cases = $('div', 'tcases'); cases.append($('span', '', t('tryCases')), chip('tryFirst', a => a[0]), chip('tryLast', a => a.at(-1)), chip('tryNone', none));
+    ctl.append(lab('tryRow', tarr), lab('tryTarget', ttgt), rnd, play, cases, tbad);
+    ctl.onsubmit = e => { // Enter or leaving a field: validate, then restart with the new row
+      e?.preventDefault();
+      const arr = tarr.value.replace(/,\s*$/, '').split(',').map(x => x.trim()), target = ttgt.value.trim();
+      const num = x => /^\d{1,3}$/.test(x);
+      const bad = arr.find(x => !num(x)); // an empty piece (a stray comma) shows as ""
+      const msg = bad !== undefined ? t('tryNaN', { x: bad || '?' }) : arr.length < 2 ? t('tryFew') : arr.length > 8 ? t('tryMany', { n: arr.length, k: arr.length - 8 }) : '';
+      if (msg) return void (tbad.textContent = msg);
+      if (!num(target)) return void (tbad.textContent = t('tryBadTarget'));
+      run(arr.map(Number), +target);
+    };
+    rnd.onclick = () => { const arr = Array.from({ length: 5 }, () => 1 + Math.floor(Math.random() * 30)); run(arr, Math.random() < .7 ? arr[Math.floor(Math.random() * 5)] : 31); };
+    play.onclick = () => { // one step every 1.2 s; reuses heroTimer, which the router clears when you leave
+      if (play.textContent === t('tryPause')) return stop();
+      if (step === l.steps.length - 1) { step = 0; prev = null; paint(); }
+      play.textContent = t('tryPause');
+      heroTimer = setInterval(() => { if (step < l.steps.length - 1) { step++; paint(); } else stop(); }, 1200);
+    };
+    let wait; // typing re-runs 0.6 s after the last key; leaving the field or Enter runs at once
+    ctl.oninput = () => { clearTimeout(wait); wait = setTimeout(() => ctl.isConnected && ctl.onsubmit(), 600); };
+    ctl.onchange = () => { clearTimeout(wait); ctl.onsubmit(); };
+  }
+  panel.append(...parts);
   main.replaceChildren(stage, panel);
 
   // Only the code changes when the language does; `still` skips the highlight flash so nothing else blinks.
@@ -221,9 +256,10 @@ function lesson(l) {
   }
   next.onclick = () => {
     if (step < l.steps.length - 1) { step++; return paint(); }
-    showQuiz();
+    stop(); showQuiz();
   };
-  paint(); drawSide();
+  if (l.play) run([7, 3, 9, 4], 4); else paint();
+  drawSide();
   main.focus({ preventScroll: true });
 }
 
